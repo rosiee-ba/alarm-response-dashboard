@@ -11,6 +11,7 @@ import { xfDim, type XCtx, type XF } from '@/lib/crossfilter';
 import { siteName } from '@/lib/sites';
 import { causeGroup, isIncident, incType, INC_TYPES } from '@/lib/causes';
 import { ChartCard } from '../ChartCard';
+import { DayNight } from '../charts/DayNight';
 
 const byAlarm = (r: Row) => (r.m['Alarm Record'] ?? 0) > 0;
 type Way = 'Alarm' | 'Routine patrol' | 'Call or other report' | 'Not recorded';
@@ -107,11 +108,7 @@ export function SafeDivePage({ rows, inc, incFor, L, x }: { rows: Row[]; inc: Ro
       <ChartCard width={W} title="4 · When? Incidents by hour of day"
                  legend={<div className="lgd">{TYPES.map((ty) => <span key={ty.k} className="li"><i style={{ background: ty.col }} />{ty.k}</span>)}</div>}>
         <svg width={HWd} height={HH}>
-          <rect x={pl} y={0} width={6 * hb} height={HH - 20} style={{ fill: 'var(--sub)' }} />
-          <rect x={pl + 18 * hb} y={0} width={6 * hb} height={HH - 20} style={{ fill: 'var(--sub)' }} />
-          <text x={pl + 3 * hb} y={12} fontSize={10.5} textAnchor="middle" style={{ fill: 'var(--ink3)' }}>Night</text>
-          <text x={pl + 12 * hb} y={12} fontSize={10.5} textAnchor="middle" style={{ fill: 'var(--ink3)' }}>Day</text>
-          <text x={pl + 21 * hb} y={12} fontSize={10.5} textAnchor="middle" style={{ fill: 'var(--ink3)' }}>Night</text>
+          <DayNight x0={pl} hb={hb} h={HH - 20} />
           {hours.map((o) => { const x0 = pl + o.h * hb; let acc = 0;
             return (
               <g key={o.h} style={{ opacity: dim('sf-hour', String(o.h)) ? 0.3 : 1 }}>

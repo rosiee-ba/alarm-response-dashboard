@@ -190,11 +190,12 @@ export default function DashboardPage() {
     setPage(p); setPop(null);
     /* a filter set by opening the Manager draft from the risk table does not follow you back to Leadership */
     if (p === 'leadership') setXf((l) => l.filter((s) => s.chart !== 'drill'));
-    if ((p === 'leadership' || p === 'insights') && meta) { // both read a year, compared with the year before
-      const a = latestStart(meta.from, 'm12', meta.days);
-      setFilters((f) => ({ ...f, preset: 'm12', from: a, to: meta.days - 1 }));
-    }
+    /* filters are kept as set when coming back (Rosie 2026-12-08); the default period is already 12 months */
+    const b = document.getElementById('body'); if (b) scrollAt.current[page] = b.scrollTop;
   };
+  /* each page reopens where it was scrolled to */
+  const scrollAt = useRef<Record<string, number>>({});
+  useEffect(() => { const b = document.getElementById('body'); if (b) b.scrollTop = scrollAt.current[page] ?? 0; }, [page]);
   const toggleIn = (list: string[], k: string) => (list.includes(k) ? list.filter((x) => x !== k) : [...list, k]);
   function onToggle(dim: string, key: string) {
     if (dim === PRIMARY) setFilters((f) => ({ ...f, primary: toggleIn(f.primary, key) }));

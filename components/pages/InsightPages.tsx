@@ -2,6 +2,8 @@
    Every number is computed from the rows read from the Google Sheet / CSV, after the date and provider filters. */
 'use client';
 import { useMemo, useState, type ReactNode } from 'react';
+import { useKeep } from '@/lib/keep';
+import { DayNight } from '../charts/DayNight';
 import { fmt, isoAt, pct, vi } from '@/lib/format';
 import type { Layout } from '@/lib/tokens';
 import { siteName } from '@/lib/sites';
@@ -1098,7 +1100,7 @@ function TopIncidentSites({ rows, w, h, x }: { rows: Row[]; w: number; h: number
    were closed remotely and how many needed a patrol, with the incidents among them. Sorted by dispatches. */
 function CauseDispatch({ rows, w, h, x }: { rows: Row[]; w: number; h: number; x?: XCtx }) {
   /* drill-down (moved here from the area chart, Rosie 2026-12-07): inside one alarm cause, the contributing causes */
-  const [view, setView] = useState<string>('all');
+  const [view, setView] = useKeep<string>('mg-dcause-view', 'all');
   const hd = rows.filter((r) => (r.m['SRO Alarm'] ?? 0) > 0);
   const isD = (r: Row) => (r.m['Alarm Dispatch'] ?? 0) > 0;
   type It = { k: string; label: string; n: number; d: number; inc: number; conds: XF['conds'] };
@@ -1356,8 +1358,8 @@ function IncidentHandling({ rows, w, h, x }: { rows: Row[]; w: number; h: number
 export function ManagementPage({ rows, L, x, grain, onGrain, from, range }: P & {
   grain: _Grain; onGrain: (g: _Grain) => void; from: string; range: [number, number];
 }) {
-  const [showA, setShowA] = useState(true), [showD, setShowD] = useState(true);
-  const [view, setView] = useState<'time' | 'hour'>('time');
+  const [showA, setShowA] = useKeep('mg-showA', true), [showD, setShowD] = useKeep('mg-showD', true);
+  const [view, setView] = useKeep<'time' | 'hour'>('mg-view', 'time');
   const received = sum(rows, 'Alarm Record'), handled = sum(rows, 'SRO Alarm'), disp = sum(rows, 'Alarm Dispatch');
   const provRows = (x ? x.rowsFor('mg-prov') : rows).filter((r) => (r.m['Alarm Dispatch'] ?? 0) > 0);
   const provDisp = provRows.length;
@@ -1396,7 +1398,7 @@ export function ManagementPage({ rows, L, x, grain, onGrain, from, range }: P & 
   const toggle = (which: 'a' | 'd') => {
     if (which === 'a') { if (showA && !showD) return; setShowA(!showA); } else { if (showD && !showA) return; setShowD(!showD); }
   };
-  const HW = wB - 28, HH = L.p2b.h - 7, hTop = 8, hBot = 18;
+  const HW = wB - 28, HH = L.p2b.h - 7, hTop = 20, hBot = 18; // top 20px keeps the Day / Night labels clear of the bars
   const hRaw = Math.max(1, ...hours.map((o) => Math.max(showA ? o.a : 0, showD ? o.d : 0)));
   const hStep = [50, 100, 200, 500, 1000].find((st) => Math.ceil(hRaw / st) <= 6) ?? 1000;
   const hMax = Math.ceil(hRaw / hStep) * hStep;
@@ -1457,6 +1459,7 @@ export function ManagementPage({ rows, L, x, grain, onGrain, from, range }: P & 
                                x.toggle({ chart: 'mg-trend', id: `${grain}:${pk}`, label: lab, conds: [cond] }); } : undefined} />
               : (
                 <svg width={HW} height={HH}>
+                  <DayNight x0={40} hb={hbw} h={HH - hBot} />
                   {Array.from({ length: hMax / hStep + 1 }, (_, k) => k * hStep).map((t) => (
                     <g key={t}>
                       <line x1={36} x2={HW} y1={hY(t)} y2={hY(t)} style={{ stroke: 'var(--line)' }} strokeDasharray={t ? '2 3' : undefined} />

@@ -3,7 +3,9 @@
    and answer, in order: is the problem recent or long-standing, where is it concentrated, why (is the site target
    reachable at the usual response time), and when. The page scrolls; every number is counted live for the group and
    the selected period. Measures: KPI met, late arrivals (KPI Measured = 1, KPI Met = 0), response time, site target. */
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
+import { useKeep } from '@/lib/keep';
+import { DayNight } from '../charts/DayNight';
 import { pct, vi } from '@/lib/format';
 import type { Layout } from '@/lib/tokens';
 import { siteName } from '@/lib/sites';
@@ -68,12 +70,12 @@ export function DeepDivePage({ rows, hist, histAll, periodMonths, groupRows, his
   const gRows = groupRows ?? rows;
   const groups = useMemo(() => AREAS.flatMap((a) => PROVS.map((p) => ({ a, p, k: kpi(gRows.filter((r) => r.d['Operating Area'] === a && r.d['Provider'] === p)) })))
     .filter((g) => g.k.n >= MINN).sort((u, v) => u.k.rate - v.k.rate), [gRows]);
-  const [pick, setPickS] = useState<{ a: string; p: string } | null>(null); // '' = all (Rosie 2026-12-03)
+  const [pick, setPickS] = useKeep<{ a: string; p: string } | null>('dd-pick', null); // '' = all (Rosie 2026-12-03)
   /* trend filters (Rosie 2026-12-02): one provider, one or more operating areas; default Patis in all four areas */
-  const [tProvs, setTProvs] = useState<string[]>(PROVS); // provider chart picks; the area chart follows (Rosie 2026-12-03)
-  const [tAreas, setTAreas] = useState<string[]>(AREAS);
-  const [pRange, setPRange] = useState<[string, string] | null>(null); // provider chart: first and last month shown
-  const [aRange, setARange] = useState<[string, string] | null>(null); // area chart
+  const [tProvs, setTProvs] = useKeep<string[]>('dd-tprovs', PROVS); // provider chart picks; the area chart follows (Rosie 2026-12-03)
+  const [tAreas, setTAreas] = useKeep<string[]>('dd-tareas', AREAS);
+  const [pRange, setPRange] = useKeep<[string, string] | null>('dd-prange', null); // provider chart: first and last month shown
+  const [aRange, setARange] = useKeep<[string, string] | null>('dd-arange', null); // area chart
   /* provider and area picked separately; either can be left on "All" (Rosie 2026-12-03). Starts on the weakest group. */
   const sel = pick ?? (groups[0] ? { a: groups[0].a, p: groups[0].p } : { a: '', p: '' });
   const { a, p } = sel;
@@ -321,8 +323,9 @@ export function DeepDivePage({ rows, hist, histAll, periodMonths, groupRows, his
         </ChartCard>
         <ChartCard width={W - 14 - half} title={`8 · When? Late arrivals by hour · peak at ${hl(hPeakC)}`} sub={`${vi(lateC)} late arrivals by the hour the alarm came in`}>
           <svg width={HW} height={HH}>
+            <DayNight x0={24} hb={hb} h={HH - 20} />
             {hoursC.map((v, h) => {
-              const bh = (v / hMax) * (HH - 40), x0 = 24 + h * hb;
+              const bh = (v / hMax) * (HH - 52), x0 = 24 + h * hb;
               return (
                 <g key={h} onClick={click('dd-hour', String(h), `${hl(h)} · ${GL}`, [['Hour', String(h)]])} style={{ cursor: x ? 'pointer' : undefined, opacity: dim('dd-hour', String(h)) ? 0.3 : 1 }}>
                   <title>{`${hl(h)}: ${v} late arrivals${x ? ' · click to filter' : ''}`}</title>

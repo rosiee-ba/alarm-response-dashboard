@@ -6,6 +6,7 @@
    `rows` = selected period (date + filters + chart clicks). `hist` = same filters over all dates (for rolling
    windows and last year). Every number is counted from the rows. */
 import { useState, type ReactNode } from 'react';
+import { useKeep } from '@/lib/keep';
 import { SparkLine } from '../charts/SparkLine';
 import { changeOf, MIN_N } from '../KpiBand';
 import { fmt, pct, vi } from '@/lib/format';
@@ -882,7 +883,7 @@ function BandCard({ q, metric, value, pill, target, delta, spark, base, driver, 
 /* row 1 · KPI met over time with the 80% target; one provider at a time against the total */
 function KpiOverTime({ rows, env, w, h }: { rows: Row[]; env: SC['env']; w: number; h: number }) {
   /* any combination of lines (at least one); month only (Rosie 2026-11-27) */
-  const [on, setOn] = useState<Record<string, boolean>>({ All: true, Internal: false, Patis: false, Ozy: false });
+  const [on, setOn] = useKeep<Record<string, boolean>>('ld-kpitime-on', { All: true, Internal: false, Patis: false, Ozy: false });
   const grain = 'month' as 'month' | 'week';
   const flip = (k: string) => setOn((o) => { const n = { ...o, [k]: !o[k] }; return Object.values(n).some(Boolean) ? n : o; });
   const keyOf = (r: Row) => {
@@ -1056,7 +1057,7 @@ function FoundElsewhere({ inc, w, h, x }: { inc: Row[]; w: number; h: number; x?
 
 /* deep dive under a band (Rosie 2026-12-03): closed by default; a small arrow opens the analysis right below the band */
 function DeepToggle({ label, children }: { label: string; children?: ReactNode }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useKeep(`deep:${label}`, false);
   if (!children) return null;
   return (
     <div className={`ld-deep${open ? ' open' : ''}`}>
