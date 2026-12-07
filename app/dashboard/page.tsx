@@ -38,7 +38,7 @@ export default function DashboardPage() {
   const [err, setErr] = useState<DataErr | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [filters, setFilters] = useState<Filters>(() => defaultFilters(0));
-  const [page, setPage] = useState<PageId>('management');
+  const [page, setPage] = useState<PageId>('leadership') /* opens on Executive summary (Rosie 2026-12-07) */;
   const [grain, setGrain] = useState<Grain>('month');
   const [rail, setRail] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');

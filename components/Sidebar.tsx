@@ -12,7 +12,7 @@ export type NavItem = { id: PageId; label: string; icon: IconName; group: string
 export function navItems(counts: { alerts: number; primary: number; secondary: number }): NavItem[] {
   return [
     // Empty group = no section heading above these items.
-    { id: 'leadership', label: 'Executive overview', icon: 'gauge', group: '' },
+    { id: 'leadership', label: 'Executive summary', icon: 'gauge', group: '' },
     /* Overview is replaced by Management (Rosie 2026-11-27); the Overview code is kept */
     { id: 'management', label: 'Operations review', icon: 'layout-dashboard', group: '' }, // alert badge removed with the bell (Rosie 2026-12-07)
     // { id: 'insights', label: 'Insights & next steps', icon: 'trending-up', group: '' }, // hidden (Rosie 2026-12-07)

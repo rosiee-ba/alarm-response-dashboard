@@ -455,7 +455,7 @@ export function GuidePage({ rows }: { rows: Row[] }) {
       </div>
 
       <div className="gd-bottom">
-        <div className="card gd-detail">
+        <div className={`card gd-detail${tdef ? ' has-def' : ''}`}>
           <p className="gd-kick">{tdef ? `Key term · ${tdef.term}` : `Step ${STAGE[sel] + 1} of ${LAST + 1}`}</p>
           <h3>{st.title}</h3>
           {tdef && <p className="gd-def">{tdef.def}</p>}
@@ -586,7 +586,15 @@ const CSS = `
 .gd-next:hover .gd-next-btn{filter:brightness(1.15)}
 .gd-next-ar{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .gd-next-t{font-size:11px;font-weight:700;fill:var(--brand)}
-.gd-grid3{display:grid;grid-template-columns:1.3fr 1fr 1.1fr;gap:12px 22px;font-size:13px;color:var(--ink2);margin-top:6px}
+/* step card fills its box: bigger, airier text, columns run to the bottom (Rosie 2026-12-07) */
+.gd-detail{display:flex;flex-direction:column;padding-top:10px !important;padding-bottom:10px !important}
+.gd-detail.has-def .gd-grid3{font-size:13px;line-height:1.38}.gd-detail.has-def .gd-big{font-size:15px}.gd-detail.has-def .gd-sm{font-size:12px}.gd-detail.has-def h3{margin-bottom:4px}
+.gd-detail h3{font-size:18px;margin:2px 0 6px}
+.gd-grid3{flex:1;display:grid;grid-template-columns:1.3fr 1fr 1.1fr;gap:10px 24px;font-size:14px;line-height:1.5;color:var(--ink2);margin-top:6px;align-content:start}
+.gd-grid3 > div{border-left:3px solid var(--line);padding-left:12px}
 .gd-grid3 p{margin:0}
-.gd-sm{font-size:12px;color:var(--ink3);margin-top:3px !important}
+.gd-grid3 .gd-l{font-size:11px !important;margin-bottom:6px !important}
+.gd-grid3 .gd-big{font-size:17px;line-height:1.3}
+.gd-sm{font-size:13px;line-height:1.5;color:var(--ink3);margin-top:6px !important}
+.gd-detail .gd-def{font-size:13px;margin:0 0 4px;padding:5px 10px}
 `;

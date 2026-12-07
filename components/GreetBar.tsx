@@ -30,7 +30,7 @@ export function GreetBar({ context, chips, onClear, summary }: { context: string
       ) : (
       <div style={{ minWidth: 0 }}>
         <div className="ghi">{now ? `${greetVN(now)}, ${first}!` : ' '}</div>
-        <div className="gday">{context}{now ? ` · ${todayVN(now)}, ${clockVN(now)} local time` : ''}</div>
+        <div className="gday">{context}{now ? ` · Today: ${todayVN(now)}, ${clockVN(now)} local time` : ''}</div>
       </div>
       )}
       <div className="chips">

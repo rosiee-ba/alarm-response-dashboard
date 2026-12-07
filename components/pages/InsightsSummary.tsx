@@ -29,7 +29,7 @@ export function InsightsSummary({ rows, prev, inc, prevLabel, hasPrev }: { rows:
   /* 1 · KPI against target */
   if (k.n >= MINN) {
     const gap = TARGET - k.rate, ch = hasPrev && kp.n >= MINN ? k.rate - kp.rate : NaN;
-    ins.push({ key: 'kpi', tag: 'Response', page: 'Executive overview',
+    ins.push({ key: 'kpi', tag: 'Response', page: 'Executive summary',
       head: <>KPI met <b>{pct(k.rate, 0)}</b>{gap > 0.005 ? <>, <b className="bad">{vi(gap * 100, 0)} pts</b> below the 80% target</> : ', at or above the 80% target'}</>,
       detail: Number.isFinite(ch) ? `${Math.abs(ch) < 0.01 ? 'No change' : `${ch > 0 ? 'Up' : 'Down'} ${vi(Math.abs(ch) * 100, 0)} pts`} vs ${period} · ${vi(k.n)} dispatches with a KPI result` : `${vi(k.n)} dispatches with a KPI result` });
   }
@@ -39,7 +39,7 @@ export function InsightsSummary({ rows, prev, inc, prevLabel, hasPrev }: { rows:
   /* compare the weakest external provider with the other external one, since this finding is about spend */
   const low = prov.find((o) => o.p !== 'Internal'), best = [...prov].reverse().find((o) => o.p !== 'Internal' && o.p !== low?.p);
   if (low && low.p !== 'Internal' && paidAll > 0) {
-    ins.push({ key: 'prov', tag: 'Cost', page: 'Executive overview',
+    ins.push({ key: 'prov', tag: 'Cost', page: 'Executive summary',
       head: <><b>{low.p}</b> takes <b>{pct(ratio(low.paid, paidAll), 0)}</b> of external spend at <b className="bad">{pct(low.k.rate, 0)}</b> KPI met</>,
       detail: `${best && best.p !== low.p ? `${best.p} reaches ${pct(best.k.rate, 0)}` : ''}${best && best.p !== low.p ? ' · ' : ''}External spend ${fmt('money', paidAll)}` });
     steps.push({ key: 'prov', action: `Review ${low.p}'s performance against the contract and agree an improvement plan`, owner: 'Manager, Security Operations', when: 'Next contract meeting', track: `${low.p} KPI met (now ${pct(low.k.rate, 0)})`, from: 'prov' });
@@ -49,7 +49,7 @@ export function InsightsSummary({ rows, prev, inc, prevLabel, hasPrev }: { rows:
   const wc = cells[0];
   if (wc && wc.k.rate < TARGET) {
     const same = cells.filter((c) => c.p === wc.p).slice(-1)[0];
-    ins.push({ key: 'cell', tag: 'Response', page: 'Executive overview',
+    ins.push({ key: 'cell', tag: 'Response', page: 'Executive summary',
       head: <><b>{wc.a} × {wc.p}</b> is the weakest group at <b className="bad">{pct(wc.k.rate, 0)}</b></>,
       detail: `${vi(wc.k.n)} dispatches with a KPI result${same && same.a !== wc.a ? ` · ${wc.p} in ${same.a}: ${pct(same.k.rate, 0)}` : ''}` });
     steps.push({ key: 'cell', action: wc.p === 'Internal' ? `Check internal car coverage and travel times in ${wc.a}` : `Ask ${wc.p} for a ${wc.a} recovery plan; consider moving ${wc.a} jobs to a better-performing provider`, owner: wc.p === 'Internal' ? 'Manager, Security Operations' : 'Manager, then Head of PS&EM to decide', when: 'Within 30 days', track: `${wc.a} × ${wc.p} KPI met (now ${pct(wc.k.rate, 0)})`, from: 'cell' });
@@ -70,7 +70,7 @@ export function InsightsSummary({ rows, prev, inc, prevLabel, hasPrev }: { rows:
   for (const r of incs.filter((x) => !(x.m['Alarm Record'] ?? 0))) { const kk = r.d['LOC #']; const l = noAl.get(kk); if (l) l.push(r); else noAl.set(kk, [r]); }
   const site = [...noAl.entries()].sort((a, b) => b[1].length - a[1].length)[0];
   if (incs.length >= MINN) {
-    ins.push({ key: 'det', tag: 'Safety', page: 'Executive overview',
+    ins.push({ key: 'det', tag: 'Safety', page: 'Executive summary',
       head: <>Alarms found <b>{pct(ratio(byAlarm, incs.length), 0)}</b> of incidents; <b className="bad">{vi(incs.length - byAlarm)}</b> were found by patrol or call</>,
       detail: site ? `${siteName(site[0])} (${site[1][0].d['Operating Area']}): ${vi(site[1].length)} incidents, none raised by an alarm` : `${vi(incs.length)} incidents in the period` });
     if (site && site[1].length >= 5) steps.push({ key: 'det', action: `Survey alarm coverage at ${siteName(site[0])} and the other sites where patrols find incidents`, owner: 'Head of PS&EM with site owners', when: 'Within 90 days', track: `Alarm detection rate (now ${pct(ratio(byAlarm, incs.length), 0)})`, from: 'det' });
