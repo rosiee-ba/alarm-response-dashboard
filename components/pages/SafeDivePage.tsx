@@ -41,7 +41,7 @@ export function SafeDivePage({ rows, inc, incFor, L, x }: { rows: Row[]; inc: Ro
 
   /* 2 · where: sites with the most incidents */
   const sInc = F('sf-site');
-  const alarmsAt = new Map<string, number>(); for (const r of rows) if (byAlarm(r)) alarmsAt.set(r.d['LOC #'], (alarmsAt.get(r.d['LOC #']) ?? 0) + 1);
+  const alarmsAt = new Map<string, number>(); for (const r of (x ? x.rowsFor('sf-site') : rows)) if (byAlarm(r)) alarmsAt.set(r.d['LOC #'], (alarmsAt.get(r.d['LOC #']) ?? 0) + 1);
   const smap = new Map<string, Row[]>(); for (const r of sInc) { const k = r.d['LOC #']; const l = smap.get(k); if (l) l.push(r); else smap.set(k, [r]); }
   const sites = [...smap.entries()].map(([loc, rs]) => ({ loc, area: rs[0].d['Operating Area'], n: rs.length, w: wayCounts(rs), causes: [...new Set(rs.map(cg))] }))
     .sort((u, v) => v.n - u.n).slice(0, TOP_SITES);

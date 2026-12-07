@@ -45,4 +45,8 @@ export type Filters = {
   secondary: string[];
   filter: string;
   losing: boolean;
+  /* added 2026-12-07 (Rosie): site (LOC #), site response target, alarm cause */
+  sites: string[];
+  targets: string[];
+  causes: string[];
 };

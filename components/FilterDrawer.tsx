@@ -9,6 +9,8 @@ import { DAY, ddmmyyyy, fmt, isoAt, isoToUtc, vi } from '@/lib/format';
 import type { Filters, Preset, Row } from '@/lib/types';
 import { Icon } from './Icon';
 import { DimName } from './charts/Tables';
+import { ALARM_CAUSES, alarmCause, causeLabel } from '@/lib/causes';
+import { siteName } from '@/lib/sites';
 
 export function FilterDrawer({ open, filters, rows, days, from, onApply, onClose }: {
   open: boolean;
@@ -24,6 +26,7 @@ export function FilterDrawer({ open, filters, rows, days, from, onApply, onClose
     if (open) setDraft(filters); // mở drawer = chụp lại bộ lọc đang áp làm nháp
   }, [open, filters]);
   const fromRef = useRef<HTMLInputElement>(null);
+  const [q, setQ] = useState('');
 
   const { prim, sec, parent, extra } = useMemo(() => {
     const cnt = new Map<string, number>();
@@ -47,6 +50,22 @@ export function FilterDrawer({ open, filters, rows, days, from, onApply, onClose
       extra: [...ext].sort((a, b) => a.localeCompare(b, 'vi')),
     };
   }, [rows, draft.from, draft.to]);
+
+  const more = useMemo(() => {
+    const inP = rows.filter((r) => r.t >= draft.from && r.t <= draft.to);
+    const cnt = (f: (r: Row) => string) => { const m = new Map<string, number>(); for (const r of inP) { const k = f(r); m.set(k, (m.get(k) ?? 0) + 1); } return m; };
+    const ca = cnt(alarmCause), tg = cnt((r) => r.d['Site Response Target']), st = cnt((r) => r.d['LOC #']);
+    const area = new Map<string, string>(); for (const r of rows) if (!area.has(r.d['LOC #'])) area.set(r.d['LOC #'], r.d['Operating Area']);
+    const TORD = ['90 day / 45 night', '60 all day', '75 all day', '90 all day', '100 all day', '120 all day', 'Not set'];
+    return {
+      causes: ALARM_CAUSES.map((c) => [c.k, ca.get(c.k) ?? 0] as [string, number]),
+      targets: [...tg].sort((a, b) => (TORD.indexOf(a[0]) + 99 * +(TORD.indexOf(a[0]) < 0)) - (TORD.indexOf(b[0]) + 99 * +(TORD.indexOf(b[0]) < 0))),
+      sites: [...new Set(rows.map((r) => r.d['LOC #']))].filter(Boolean).map((k) => ({ k, name: siteName(k), area: area.get(k) ?? '', n: st.get(k) ?? 0 }))
+        .sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true })),
+    };
+  }, [rows, draft.from, draft.to]);
+  const qq = q.trim().toLowerCase();
+  const siteList = [...more.sites.filter((o) => draft.sites.includes(o.k)), ...more.sites.filter((o) => !draft.sites.includes(o.k) && (!qq || o.name.toLowerCase().includes(qq)))].slice(0, 60);
 
   const set = (p: Partial<Filters>) => setDraft((d) => ({ ...d, ...p }));
   const toggle = (list: string[], k: string) => (list.includes(k) ? list.filter((x) => x !== k) : [...list, k]);
@@ -131,6 +150,40 @@ export function FilterDrawer({ open, filters, rows, days, from, onApply, onClose
           </div>
         </>
       )}
+
+      <div className="fl">Alarm cause <span style={{ color: 'var(--label3)', fontWeight: 400 }}>{draft.causes.length ? `(${draft.causes.length})` : '(all)'}</span></div>
+      <div>
+        {more.causes.map(([k, n]) => (
+          <button className="cbx" key={k} onClick={() => set({ causes: toggle(draft.causes, k) })}>
+            <span className={draft.causes.includes(k) ? 'box on' : 'box'}><Icon name="check" /></span>
+            {causeLabel(k)}<span className="n">{vi(n)}</span>
+          </button>
+        ))}
+      </div>
+      <div className="cs" style={{ marginTop: 7 }}>Incident counts ignore this filter: an incident found by a patrol or a call has no alarm cause.</div>
+
+      <div className="fl">Site response target <span style={{ color: 'var(--label3)', fontWeight: 400 }}>{draft.targets.length ? `(${draft.targets.length})` : '(all)'}</span></div>
+      <div>
+        {more.targets.map(([k, n]) => (
+          <button className="cbx" key={k} onClick={() => set({ targets: toggle(draft.targets, k) })}>
+            <span className={draft.targets.includes(k) ? 'box on' : 'box'}><Icon name="check" /></span>
+            {k === 'Not set' ? 'Not set' : `${k.replace(' all day', ' min')}${k.includes('night') ? ' min' : ''}`}<span className="n">{vi(n)}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="fl">Site <span style={{ color: 'var(--label3)', fontWeight: 400 }}>{draft.sites.length ? `(${draft.sites.length})` : '(all)'}</span></div>
+      <input className="fin" type="search" placeholder="Search a suburb" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search sites" style={{ width: '100%', marginBottom: 6, flex: '0 0 auto' }} />
+      {/* 168 = 6 rows × 28px */}
+      <div style={{ maxHeight: 168, overflowY: 'auto', flex: '0 0 auto' }}>
+        {siteList.map((o) => (
+          <button className="cbx" key={o.k} onClick={() => set({ sites: toggle(draft.sites, o.k) })}>
+            <span className={draft.sites.includes(o.k) ? 'box on' : 'box'}><Icon name="check" /></span>
+            {o.name}<span className="n">{`${o.area === 'Not recorded' ? '' : o.area + ' · '}${vi(o.n)}`}</span>
+          </button>
+        ))}
+        {!siteList.length && <div className="cs">No site matches</div>}
+      </div>
 
       {LOSS && lossM && (
         <>

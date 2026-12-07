@@ -73,3 +73,11 @@ export function handledPath(r: Row): string {
   }
   return r.d['Work Type'] === 'Tasking' ? 'Routine patrol' : r.d['Work Type'] === 'Call/other' ? 'Call or other report' : 'Not recorded';
 }
+
+/* Alarm cause as the SRC records it (Root Cause), grouped as on Ops chart 2; shared with the Filters drawer (Rosie 2026-12-07) */
+export const ALARM_CAUSES: { k: string; col: string }[] = [
+  { k: 'HUMAN', col: '#E8590C' }, { k: 'ENVIRONMENT', col: '#0D9488' }, { k: 'DEVICE', col: '#7C3AED' },
+  { k: 'SITE', col: '#D97706' }, { k: 'Miscellaneous', col: 'var(--series-1)' }, { k: 'Other or not recorded', col: 'var(--fill4)' },
+];
+export const alarmCause = (r: Row) => { const c = r.d['Root Cause']; return ALARM_CAUSES.some((o) => o.k === c) ? c : 'Other or not recorded'; };
+export const causeLabel = (k: string) => (k === k.toUpperCase() ? k.charAt(0) + k.slice(1).toLowerCase() : k);

@@ -996,7 +996,7 @@ function FoundBy({ inc, incPrev, hasPrev, period, w, h, x }: { inc: Row[]; incPr
           const ch = hasPrev && Math.min(cur.length, was.length) >= MIN_N ? changeOf(share, ratio(o.pv, was.length), true) : null;
           return (
             <g key={o.n} onClick={pick(x, 'ld-found', id, `Found by ${o.n.toLowerCase()}`, CONDS[o.n])} style={{ cursor: x ? 'pointer' : undefined, opacity: faded(x, 'ld-found', id) ? 0.35 : 1 }}>
-              <title>{`${o.n}: ${vi(o.v)} of ${vi(cur.length)} incidents (${pct(share)})${hasPrev ? ` · ${period}: ${vi(o.pv)}` : ''} · click to filter`}</title>
+              <title>{`${o.n}: ${vi(o.v)} of ${vi(cur.length)} incidents (${pct(share)})${hasPrev ? `\nPrevious period (${period}): ${vi(o.pv)} of ${vi(was.length)} (${pct(ratio(o.pv, was.length))})` : ''}${x ? '\nClick to filter' : ''}`}</title>
               <rect x={0} y={y0} width={W} height={rh - 2} style={{ fill: 'transparent' }} />
               <text x={0} y={y0 + rh / 2 + 4} fontSize={12.5} fontWeight={isA ? 700 : 500} style={{ fill: 'var(--ink)' }}>{o.n}</text>
               <rect x={labW} y={y0 + 6} width={Math.max(2, (o.v / mx) * bw)} height={rh - 12} rx={3} style={{ fill: isA ? 'var(--series-1)' : 'var(--fill4)' }} />

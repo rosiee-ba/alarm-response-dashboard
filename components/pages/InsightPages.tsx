@@ -10,7 +10,7 @@ import { ChartCard } from '../ChartCard';
 import { RankBars } from '../charts/RankBars';
 import { Icon } from '../Icon';
 import { changeOf, MIN_N } from '../KpiBand';
-import { causeGroup, incType, INC_TYPES, isIncident } from '@/lib/causes';
+import { ALARM_CAUSES, alarmCause, causeGroup, causeLabel, incType, INC_TYPES, isIncident } from '@/lib/causes';
 import { xfDim, type XCtx, type XF } from '@/lib/crossfilter';
 
 /* ── helpers ─────────────────────────────────────────────────────────────── */
@@ -959,12 +959,7 @@ export function OverviewStory({ rows, L, x, grain, onGrain, from, range }: P & {
    Patis vs Ozy, with KPI met); KPI met by site response target or the top sites by alarms. */
 /* Management row 3 (Rosie 2026-11-27): operating areas ranked by alarms received, each bar split by the alarm cause
    the SRC recorded (Root Cause), and how many of those alarms became security incidents */
-const CAUSES: { k: string; col: string }[] = [
-  { k: 'HUMAN', col: '#E8590C' }, { k: 'ENVIRONMENT', col: '#0D9488' }, { k: 'DEVICE', col: '#7C3AED' },
-  { k: 'SITE', col: '#D97706' }, { k: 'Miscellaneous', col: 'var(--series-1)' }, { k: 'Other or not recorded', col: 'var(--fill4)' },
-];
-const causeOf = (r: Row) => { const c = r.d['Root Cause']; return CAUSES.some((o) => o.k === c) ? c : 'Other or not recorded'; };
-const causeName = (k: string) => (k === k.toUpperCase() ? k.charAt(0) + k.slice(1).toLowerCase() : k);
+const CAUSES = ALARM_CAUSES, causeOf = alarmCause, causeName = causeLabel; // shared with the Filters drawer
 function AlarmsByArea({ rows, w, h, x }: { rows: Row[]; w: number; h: number; x?: XCtx }) {
   /* drill-down (Rosie 2026-11-27): inside Human or Miscellaneous, the contributing causes the SRC recorded */
   const [view, setView] = useState<string>('area');

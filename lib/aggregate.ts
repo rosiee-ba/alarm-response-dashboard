@@ -8,6 +8,7 @@ import {
   type Threshold,
 } from './config';
 import { DAY, fmt, isoAt, isoToUtc, ddmm } from './format';
+import { alarmCause } from './causes';
 import type { Agg, Filters, Grain, Group, Meta, Period, Preset, Row } from './types';
 
 const SUM_COLS = COLUMNS.filter((c) => c.role === 'METRIC' && (c.agg ?? 'sum') === 'sum').map((c) => c.name);
@@ -139,14 +140,14 @@ export function latestStart(from: string, p: Preset, days: number): number {
    The Leadership page switches to 12 months (year on year) when it is opened. */
 export function defaultFilters(days: number, from?: string): Filters {
   if (from && days > 0) {
-    const a = latestStart(from, 'm6', days);
-    if (a > 0) return { param: CFG.defaultParam, preset: 'm6', from: a, to: days - 1, primary: [], secondary: [], filter: 'all', losing: false };
+    const a = latestStart(from, 'm12', days); // every page opens on the last 12 months; Clear returns there too
+    if (a > 0) return { param: CFG.defaultParam, preset: 'm12', from: a, to: days - 1, primary: [], secondary: [], filter: 'all', losing: false, sites: [], targets: [], causes: [] };
   }
   const n = Math.min(CFG.defaultDays >= 365 ? days : CFG.defaultDays || 30, Math.max(1, days));
   return {
     param: CFG.defaultParam, preset: presetOf(n, days),
     from: Math.max(0, days - n), to: Math.max(0, days - 1),
-    primary: [], secondary: [], filter: 'all', losing: false,
+    primary: [], secondary: [], filter: 'all', losing: false, sites: [], targets: [], causes: [],
   };
 }
 
@@ -165,6 +166,9 @@ function dimsMatch(r: Row, f: Filters): boolean {
   if (f.primary.length && !f.primary.includes(r.d[PRIMARY])) return false;
   if (f.secondary.length && !f.secondary.includes(r.d[SECONDARY])) return false;
   if (FILTER_DIM && f.filter !== 'all' && r.d[FILTER_DIM] !== f.filter) return false;
+  if (f.sites?.length && !f.sites.includes(r.d['LOC #'])) return false;
+  if (f.targets?.length && !f.targets.includes(r.d['Site Response Target'])) return false;
+  if (f.causes?.length && !f.causes.includes(alarmCause(r))) return false;
   return true;
 }
 
@@ -186,7 +190,7 @@ export function prevRows(rows: Row[], f: Filters, from = ''): Row[] {
 }
 
 export function filterCount(f: Filters): number {
-  return f.primary.length + f.secondary.length + (f.filter !== 'all' ? 1 : 0) + (f.losing ? 1 : 0);
+  return f.primary.length + f.secondary.length + (f.filter !== 'all' ? 1 : 0) + (f.losing ? 1 : 0) + (f.sites?.length ?? 0) + (f.targets?.length ?? 0) + (f.causes?.length ?? 0);
 }
 
 /* ── Threshold alerts ────────────────────────────────────────────────────── */

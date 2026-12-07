@@ -1,7 +1,8 @@
 'use client';
 /* Trang dashboard: CHỈ giữ state và bố cục. Toán ở lib/aggregate.ts, hình vẽ ở components/.
    Dữ liệu tải MỘT lần từ /api/data; mọi thao tác lọc chạy trên mảng đã có trong bộ nhớ. */
-import { registerSites } from '@/lib/sites';
+import { registerSites, siteName } from '@/lib/sites';
+import { causeLabel } from '@/lib/causes';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { FilterDrawer } from '@/components/FilterDrawer';
 import { ExportModal } from '@/components/ExportModal';
@@ -126,23 +127,28 @@ export default function DashboardPage() {
   const base = useMemo(() => applyFilters(rows, filters), [rows, filters]);
   const filtered = useMemo(() => applyXF(base, xf), [base, xf]);
   /* same filters and chart clicks over every date: the Leadership page needs earlier months (rolling windows, last year) */
-  const hist = useMemo(() => applyXF(applyFilters(rows, { ...filters, from: 0, to: Number.MAX_SAFE_INTEGER }), xf), [rows, filters, xf]);
   /* deep dives (Rosie 2026-12-03): history without a chart's own click, and the group list without deep-dive clicks */
   const histBase = useMemo(() => applyFilters(rows, { ...filters, from: 0, to: Number.MAX_SAFE_INTEGER }), [rows, filters]);
+  const hist = useMemo(() => applyXF(histBase, xf), [histBase, xf]);
   const histFor = useCallback((chart: string) => applyXF(histBase, xf, chart), [histBase, xf]);
   const periodMonths = useMemo(() => [...new Set(base.map((r) => r.date.slice(0, 7)))].sort(), [base]);
   const ddGroupRows = useMemo(() => applyXF(base, xf.filter((sl) => !sl.chart.startsWith('dd-'))), [base, xf]);
-  const prev = useMemo(() => applyXF(prevRows(rows, filters, meta?.from ?? ''), xf), [rows, filters, meta, xf]);
+  const prevBase = useMemo(() => prevRows(rows, filters, meta?.from ?? ''), [rows, filters, meta]);
+  const prev = useMemo(() => applyXF(prevBase, xf), [prevBase, xf]);
   /* Incident measures ignore provider and work-type filters: an incident found on a routine patrol or by a call has
      no patrol provider, so filtering by provider would keep only the dispatched ones (detection rate would read 100%). */
   const NO_INC = ['Provider', 'Work Type', 'KPI Met', 'KPI Measured', 'Contractor Alarm'];
   const incXf = useMemo(() => xf.map((s) => ({ ...s, conds: s.conds.filter(([c]) => !NO_INC.includes(c)) })).filter((s) => s.conds.length), [xf]);
   const incFilters = useMemo(() => ({ ...filters, primary: NO_INC.includes(PRIMARY) ? [] : filters.primary,
-    secondary: NO_INC.includes(SECONDARY) ? [] : filters.secondary, filter: FILTER_DIM && NO_INC.includes(FILTER_DIM) ? 'all' : filters.filter }), [filters]);
+    secondary: NO_INC.includes(SECONDARY) ? [] : filters.secondary, filter: FILTER_DIM && NO_INC.includes(FILTER_DIM) ? 'all' : filters.filter,
+    causes: [] /* an incident found by a patrol or a call has no alarm cause */ }), [filters]);
   const incBase = useMemo(() => applyFilters(rows, incFilters), [rows, incFilters]);
-  const incHist = useMemo(() => applyXF(applyFilters(rows, { ...incFilters, from: 0, to: Number.MAX_SAFE_INTEGER }), incXf), [rows, incFilters, incXf]);
+  /* bases without chart clicks are memoised apart, so an incident click only re-runs the cheap click filter (Rosie 2026-12-07: How found felt slow) */
+  const incHistBase = useMemo(() => applyFilters(rows, { ...incFilters, from: 0, to: Number.MAX_SAFE_INTEGER }), [rows, incFilters]);
+  const incHist = useMemo(() => applyXF(incHistBase, incXf), [incHistBase, incXf]);
   const incRows = useMemo(() => applyXF(incBase, incXf), [incBase, incXf]);
-  const incPrev = useMemo(() => applyXF(prevRows(rows, incFilters, meta?.from ?? ''), incXf), [rows, incFilters, meta, incXf]);
+  const incPrevBase = useMemo(() => prevRows(rows, incFilters, meta?.from ?? ''), [rows, incFilters, meta]);
+  const incPrev = useMemo(() => applyXF(incPrevBase, incXf), [incPrevBase, incXf]);
   const x: XCtx = useMemo(() => ({
     xf,
     rowsFor: (chart: string) => applyXF(base, xf, chart),
@@ -228,6 +234,9 @@ export default function DashboardPage() {
     ...filters.secondary.map((k) => ({ key: 's' + k, label: k, remove: () => onToggle(SECONDARY, k) })),
     ...(FILTER_DIM && filters.filter !== 'all' ? [{ key: 'f', label: filters.filter, remove: () => setFilters((f) => ({ ...f, filter: 'all' })) }] : []),
     ...(filters.losing ? [{ key: 'l', label: 'Below threshold', remove: () => setFilters((f) => ({ ...f, losing: false })) }] : []),
+    ...filters.sites.map((k) => ({ key: 'site' + k, label: siteName(k), remove: () => setFilters((f) => ({ ...f, sites: f.sites.filter((v) => v !== k) })) })),
+    ...filters.targets.map((k) => ({ key: 'tg' + k, label: `Target ${k}`, remove: () => setFilters((f) => ({ ...f, targets: f.targets.filter((v) => v !== k) })) })),
+    ...filters.causes.map((k) => ({ key: 'ca' + k, label: `Cause: ${causeLabel(k)}`, remove: () => setFilters((f) => ({ ...f, causes: f.causes.filter((v) => v !== k) })) })),
     ...xf.map((s) => ({ key: 'x' + s.chart, label: s.label, remove: () => setXf((l) => l.filter((y) => y.chart !== s.chart)) })),
   ];
   const n = filters.to - filters.from + 1;
