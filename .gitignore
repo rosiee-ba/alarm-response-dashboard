@@ -1,0 +1,26 @@
+/node_modules
+/.next/
+/out/
+/build
+.DS_Store
+*.pem
+npm-debug.log*
+
+# Khoá Google nằm ở đây. Không bao giờ đưa lên GitHub.
+.env*
+
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+
+# Log của script (cài nền, dev server nền)
+.install.*
+.dev.log
+
+# Only the synthetic Metro Water CSV is allowed in this repo
+/data/*
+!/data/metro_water_alarm_response_flat.csv
+*.csv
+!/data/metro_water_alarm_response_flat.csv
+*.json.key
+client_secret*.json

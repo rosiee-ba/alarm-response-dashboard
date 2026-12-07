@@ -1,0 +1,500 @@
+{
+  "app": {
+    "name": "Alarm Response Dashboard",
+    "tagline": "Alarm volume, patrol dispatch, external patrol use and KPI by site response target",
+    "domain": "chung",
+    "user": {
+      "name": "Security Operations",
+      "first": "Team",
+      "role": "Manager, Security Operations"
+    }
+  },
+  "source": {
+    "type": "csv",
+    "csv": "metro_water_alarm_response_flat.csv",
+    "title": "Metro Water alarm response (synthetic)"
+  },
+  "columns": [
+    {
+      "name": "Event ID",
+      "label": "DAR ID",
+      "type": "text",
+      "role": "IGNORE"
+    },
+    {
+      "name": "Call Date",
+      "label": "Date",
+      "type": "date",
+      "role": "DATE"
+    },
+    {
+      "name": "Weekday",
+      "label": "Weekday",
+      "type": "text",
+      "role": "IGNORE",
+      "keep": true
+    },
+    {
+      "name": "Hour",
+      "label": "Hour",
+      "type": "number",
+      "role": "IGNORE",
+      "keep": true,
+      "format": "int"
+    },
+    {
+      "name": "Shift",
+      "label": "Shift (SR1)",
+      "type": "text",
+      "role": "IGNORE",
+      "keep": true
+    },
+    {
+      "name": "SR2 Status",
+      "label": "SR2 roster",
+      "type": "text",
+      "role": "IGNORE",
+      "keep": true
+    },
+    {
+      "name": "Handover Window",
+      "label": "Handover window",
+      "type": "text",
+      "role": "SECONDARY_DIM"
+    },
+    {
+      "name": "Work Type",
+      "label": "Work type",
+      "type": "text",
+      "role": "SECONDARY_DIM"
+    },
+    {
+      "name": "Provider",
+      "label": "Provider",
+      "type": "text",
+      "role": "PRIMARY_DIM",
+      "icons": {
+        "Internal": "users",
+        "Patis": "activity",
+        "Ozy": "target",
+        "No patrol": "clock"
+      }
+    },
+    {
+      "name": "Operating Area",
+      "label": "Operating area",
+      "type": "text",
+      "role": "SECONDARY_DIM"
+    },
+    {
+      "name": "LOC #",
+      "label": "Site (SAC)",
+      "type": "text",
+      "role": "IGNORE",
+      "keep": true
+    },
+    {
+      "name": "Suburb",
+      "label": "Suburb",
+      "type": "text",
+      "role": "IGNORE",
+      "keep": true
+    },
+    {
+      "name": "Site Response Target",
+      "label": "Site response target",
+      "type": "text",
+      "role": "IGNORE",
+      "keep": true
+    },
+    {
+      "name": "Root Cause",
+      "label": "Root cause",
+      "type": "text",
+      "role": "IGNORE",
+      "keep": true
+    },
+    {
+      "name": "Contributing Cause",
+      "label": "Contributing cause",
+      "type": "text",
+      "role": "IGNORE",
+      "keep": true
+    },
+    {
+      "name": "Fault Type",
+      "label": "Fault type",
+      "type": "text",
+      "role": "IGNORE",
+      "keep": true
+    },
+    {
+      "name": "Alarm Record",
+      "label": "Alarms received",
+      "type": "number",
+      "role": "METRIC",
+      "format": "int"
+    },
+    {
+      "name": "SRO Alarm",
+      "label": "Alarms handled by SRO",
+      "type": "number",
+      "role": "METRIC",
+      "format": "int"
+    },
+    {
+      "name": "Protocol Closure",
+      "label": "Auto-restored alarms",
+      "type": "number",
+      "role": "METRIC",
+      "format": "int"
+    },
+    {
+      "name": "Known False Alarm",
+      "label": "Known false alarms",
+      "type": "number",
+      "role": "METRIC",
+      "format": "int"
+    },
+    {
+      "name": "Incident",
+      "label": "Security incident",
+      "type": "number",
+      "role": "METRIC",
+      "format": "int"
+    },
+    {
+      "name": "Incident Category",
+      "label": "Incident category",
+      "type": "text",
+      "role": "IGNORE",
+      "keep": true
+    },
+    {
+      "name": "Fault Repeat 30d",
+      "label": "Repeat within 30 days",
+      "type": "number",
+      "role": "METRIC",
+      "format": "int"
+    },
+    {
+      "name": "Patrol Job",
+      "label": "Patrol jobs",
+      "type": "number",
+      "role": "METRIC",
+      "format": "int"
+    },
+    {
+      "name": "Alarm Dispatch",
+      "label": "Alarm dispatches",
+      "type": "number",
+      "role": "METRIC",
+      "format": "int"
+    },
+    {
+      "name": "Contractor Job",
+      "label": "Contractor jobs",
+      "type": "number",
+      "role": "METRIC",
+      "format": "int"
+    },
+    {
+      "name": "Contractor Alarm",
+      "label": "Contractor alarm dispatches",
+      "type": "number",
+      "role": "METRIC",
+      "format": "int"
+    },
+    {
+      "name": "Travel (min)",
+      "label": "Travel (min)",
+      "type": "number",
+      "role": "IGNORE",
+      "keep": true,
+      "format": "int"
+    },
+    {
+      "name": "Response (min)",
+      "label": "Response (min)",
+      "type": "number",
+      "role": "IGNORE",
+      "keep": true,
+      "format": "int"
+    },
+    {
+      "name": "Response KPI",
+      "label": "Response KPI (min)",
+      "type": "number",
+      "role": "IGNORE",
+      "keep": true,
+      "format": "int"
+    },
+    {
+      "name": "KPI Met",
+      "label": "Alarms within KPI",
+      "type": "number",
+      "role": "METRIC",
+      "format": "int"
+    },
+    {
+      "name": "KPI Measured",
+      "label": "Alarms with measured response",
+      "type": "number",
+      "role": "METRIC",
+      "format": "int"
+    },
+    {
+      "name": "Time on Site (min)",
+      "label": "Time on site (min)",
+      "type": "number",
+      "role": "IGNORE",
+      "keep": true,
+      "format": "int"
+    },
+    {
+      "name": "Dispatched At",
+      "label": "Busy start",
+      "type": "text",
+      "role": "IGNORE",
+      "keep": true
+    },
+    {
+      "name": "Busy Minutes",
+      "label": "Busy minutes",
+      "type": "number",
+      "role": "IGNORE",
+      "keep": true,
+      "format": "int"
+    },
+    {
+      "name": "Internal Busy Hours",
+      "label": "Total hours spent (internal patrol)",
+      "type": "number",
+      "role": "METRIC",
+      "format": "dec"
+    },
+    {
+      "name": "Internal Busy At Start",
+      "label": "Both cars busy at start",
+      "type": "number",
+      "role": "METRIC",
+      "format": "int"
+    },
+    {
+      "name": "Invoice Amount (ex GST)",
+      "label": "Contractor cost (A$ ex GST)",
+      "type": "number",
+      "role": "METRIC",
+      "format": "money"
+    },
+    {
+      "name": "Pending Time Review",
+      "label": "Pending time review",
+      "type": "number",
+      "role": "IGNORE",
+      "keep": true,
+      "format": "int"
+    },
+    {
+      "name": "Minutes Past Target",
+      "label": "Minutes past target",
+      "type": "number",
+      "role": "IGNORE",
+      "keep": true,
+      "format": "int"
+    },
+    {
+      "name": "Minutes Past Band",
+      "label": "Minutes past target (band)",
+      "type": "text",
+      "role": "IGNORE",
+      "keep": true
+    },
+    {
+      "name": "No KPI Result Reason",
+      "label": "No KPI result: reason",
+      "type": "text",
+      "role": "IGNORE",
+      "keep": true
+    }
+  ],
+  "metrics": [
+    {
+      "key": "alarms_sro",
+      "label": "Alarms handled by SRO",
+      "format": "int",
+      "better": "lower",
+      "col": "SRO Alarm",
+      "icon": "bell",
+      "unit": "alarms"
+    },
+    {
+      "key": "contractor_share",
+      "label": "Contractor share of alarms",
+      "format": "pct",
+      "better": "lower",
+      "num": [
+        "Contractor Alarm"
+      ],
+      "den": [
+        "Alarm Dispatch"
+      ],
+      "icon": "users"
+    },
+    {
+      "key": "contractor_cost",
+      "label": "Contractor cost (A$ ex GST)",
+      "format": "money",
+      "better": "lower",
+      "col": "Invoice Amount (ex GST)",
+      "icon": "coins"
+    },
+    {
+      "key": "sla",
+      "label": "KPI met",
+      "format": "pct",
+      "better": "higher",
+      "num": [
+        "KPI Met"
+      ],
+      "den": [
+        "KPI Measured"
+      ],
+      "icon": "gauge"
+    },
+    {
+      "key": "internal_hours",
+      "label": "Total hours spent (internal patrol)",
+      "format": "int",
+      "better": "higher",
+      "col": "Internal Busy Hours",
+      "icon": "clock",
+      "unit": "h"
+    },
+    {
+      "key": "jobs",
+      "label": "Patrol jobs",
+      "format": "int",
+      "better": "higher",
+      "col": "Patrol Job",
+      "icon": "activity"
+    },
+    {
+      "key": "alarm_dispatches",
+      "label": "Alarm dispatches",
+      "format": "int",
+      "better": "lower",
+      "col": "Alarm Dispatch",
+      "icon": "trending-up"
+    },
+    {
+      "key": "contractor_jobs",
+      "label": "Contractor jobs",
+      "format": "int",
+      "better": "lower",
+      "col": "Contractor Job",
+      "icon": "users"
+    },
+    {
+      "key": "cost_per_job",
+      "label": "Cost per contractor job (A$)",
+      "format": "money",
+      "better": "lower",
+      "num": [
+        "Invoice Amount (ex GST)"
+      ],
+      "den": [
+        "Contractor Job"
+      ]
+    },
+    {
+      "key": "dispatch_rate",
+      "label": "Dispatch rate",
+      "format": "pct",
+      "better": "lower",
+      "num": [
+        "Alarm Dispatch"
+      ],
+      "den": [
+        "SRO Alarm"
+      ]
+    },
+    {
+      "key": "false_alarms",
+      "label": "Known false alarms",
+      "format": "int",
+      "better": "lower",
+      "col": "Known False Alarm",
+      "icon": "triangle-alert"
+    },
+    {
+      "key": "busy_share",
+      "label": "Contractor jobs with both cars busy",
+      "format": "pct",
+      "better": "higher",
+      "num": [
+        "Internal Busy At Start"
+      ],
+      "den": [
+        "Contractor Job"
+      ]
+    }
+  ],
+  "kpis": [
+    "alarms_sro",
+    "internal_hours",
+    "contractor_share",
+    "contractor_cost",
+    "sla"
+  ],
+  "params": [
+    "alarms_sro",
+    "alarm_dispatches",
+    "contractor_cost",
+    "internal_hours"
+  ],
+  "defaultParam": "alarm_dispatches",
+  "donutMetric": "jobs",
+  "matrixMetrics": [
+    "alarms_sro",
+    "alarm_dispatches",
+    "contractor_share",
+    "contractor_cost",
+    "sla"
+  ],
+  "tableMetrics": [
+    "alarms_sro",
+    "alarm_dispatches",
+    "contractor_share",
+    "contractor_cost",
+    "sla",
+    "internal_hours"
+  ],
+  "pages": {
+    "primary": "Provider",
+    "secondary": "Operating Area",
+    "filter": "Shift",
+    "primaryIcon": "users",
+    "secondaryIcon": "target"
+  },
+  "thresholds": [
+    {
+      "key": "cost_job_high",
+      "label": "Cost per contractor job high",
+      "kind": "unit_cost",
+      "metric": "cost_per_job",
+      "op": ">",
+      "value": 88,
+      "rule": "median_x1.25",
+      "basis": "median per row 70 × 1.25 = 88, rounded up"
+    }
+  ],
+  "alerts": {
+    "dim": "Operating Area"
+  },
+  "defaultDays": 365,
+  "export": {
+    "separator": ";",
+    "filename": "patrol-capacity-monitor"
+  }
+}

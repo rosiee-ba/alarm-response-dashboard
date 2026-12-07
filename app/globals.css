@@ -1,0 +1,1432 @@
+@import url('https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap');
+/* app/globals.css — design system STRIPE
+   Trích nguyên khối <style> của prototype/design-library/stripe/dashboard.html (cùng DOM với khung app).
+   Khác bản HTML đúng một chỗ: #viewport có thêm scale:.94 để shell nổi trên mặt bàn.
+   Đổi hệ khác: sửa design.system trong docs/1-spec/dashboard.json → render → scaffold. */
+/* Source Code Pro = --jybopzu-typeface-monospace của Sail. Phải là @import và
+   phải đứng ĐẦU stylesheet: đặc tả CSS bắt @import đứng trước mọi rule, để
+   giữa file thì trình duyệt bỏ qua im lặng. <head> nằm ngoài ba vùng được
+   phép sửa nên không thêm <link> được. Dùng ở A3.1. */
+
+/* ════════════════════════════════════════════════════════════════════════════
+   HỆ THIẾT KẾ — STRIPE
+   Nguồn token: HAI hệ thật của Stripe, không phải trí nhớ.
+     · SAIL — hệ của Stripe Dashboard, trích từ CSS inline của docs.stripe.com
+       (tiền tố --jybopzu-*: hue ramp gray/purple/green/orange/red/blue,
+       semantic textColor/backgroundColor/borderColor, radius, shadow, typeface).
+       Đây là hệ CHÍNH ở đây: nó vốn được dựng cho một dashboard.
+     · HDS (Hyperspace) — hệ marketing của stripe.com, trích từ bundle
+       b.stripecdn.com/.../_next/static/css/*.css (tiền tố --hds-*). Dùng cho
+       dark mode (Sail không phát hành dark trong CSS công khai) và cho bóng
+       nhiều tầng + dải gradient thương hiệu.
+   Ba luật gốc của Stripe được giữ:
+     1 · Nền là mặt phẳng trắng nổi trên nền xám-xanh, tách nhau bằng BÓNG
+         MỀM NHIỀU TẦNG chứ không bằng viền đậm.
+     2 · Tím thương hiệu KHÔNG chỉ dành cho nút: nó là màu của dữ liệu và của
+         mục đang mở. Stripe Dashboard tô chart bằng thang tím một sắc.
+     3 · Thang bán kính và thang chữ rất ngắn: 4 / 8 / 10 / tròn — không có
+         giá trị lẻ nào ngoài ba bậc đó.
+   ════════════════════════════════════════════════════════════════════════════ */
+:root{
+  /* ── Nền — Sail neutral (hue-gray) ────────────────────
+     surface=gray0, container=gray50. Đẩy --page xuống gray100 để cái shell
+     trắng còn đọc được là một mặt phẳng NỔI trên toàn canvas 1600×900;
+     ở gray50 thì chênh lệch chỉ 1.06:1, mắt không thấy cạnh. */
+  --page:#EBEEF1;        /* Sail hue-gray100                              */
+  --shell:#FFFFFF;       /* Sail hue-gray0 · backgroundColor-surface      */
+  --card:#FFFFFF;        /* Sail hue-gray0 · backgroundColor-surface      */
+  --sub:#F6F8FA;         /* Sail hue-gray50 · backgroundColor-container   */
+  --sub2:#EBEEF1;        /* Sail hue-gray100                              */
+  --line:#D5DBE1;        /* Sail hue-gray150 · borderColor-neutral        */
+  --line2:#EBEEF1;       /* Sail hue-gray100                              */
+
+  /* ── Ba sắc độ mực — Sail neutral 800/700/600 ─────────────────
+     Sail đặt textColor-primary=gray700, secondary=gray500, disabled=gray300.
+     Ở đây mực thấp nhất phải là gray600 chứ không phải gray500: chữ 10px
+     của hệ này có khi nằm trên --sub2 (#EBEEF1), mà gray500 ở đó chỉ đạt
+     4.12:1 — dưới sàn 4.5. gray600 trên --sub2 đạt 5.99:1. */
+  --ink:#30313D;         /* Sail hue-gray800 — tiêu đề, số KPI   12.86:1  */
+  --ink2:#414552;        /* Sail hue-gray700 · textColor-primary  9.55:1  */
+  --ink3:#545969;        /* Sail hue-gray600 — chữ phụ 10px       6.98:1  */
+
+  /* ── Tím thương hiệu — Sail color-brand = hue-purple ──────────
+     brand500 #625AFA chính là sắc tím chữ ký của Stripe. Nút chính dùng
+     brand500 (trắng trên nền này = 4.81:1, vừa đủ cho chữ 12px), hover
+     xuống brand600. brand-50 lấy purple100 chứ không phải purple50:
+     purple50 (#F9F7FF) đặt cạnh #FFFFFF thì không còn là một mảng nền. */
+  --brand:#625AFA;       /* Sail hue-purple500 · color-brand500           */
+  --brand-600:#513DD9;   /* Sail hue-purple600 · color-brand600           */
+  --brand-50:#F2EBFF;    /* Sail hue-purple100 · color-brand100           */
+  --on-brand:#FFFFFF;    /* Sail hue-gray0                                */
+
+  /* ── Tín hiệu — Sail success / attention / critical ──────────
+     Sail đặt textColor-*=500. Nhưng ở hệ này tín hiệu luôn là CHỮ 10px
+     NẰM TRONG PILL nền 100, mà cặp 500-trên-100 chỉ đạt 4.10–4.11:1.
+     Hạ chữ xuống bậc 600, giữ nền 100 → 5.93–5.95:1. Cặp 600/100 vẫn là
+     một cặp có thật trong ramp của Sail, không phải màu bịa. */
+  --ok:#006908;   --ok-bg:#D7F7C2;    /* Sail green600 / green100         */
+  --warn:#A82C00; --warn-bg:#FCEDB9;  /* Sail orange600 / orange100       */
+  --bad:#B3093C;  --bad-bg:#FFE7F2;   /* Sail red600 / red100             */
+
+  /* Kênh KHÔNG mang màu thương hiệu. Ô icon .sq lấy nền --sub2 + mực --ink2
+     của hệ đang chạy; chuỗi dữ liệu của kênh đi chung thang --series-* với
+     chiến dịch. Không còn token màu nền tảng nào trong hệ. */
+
+  /* ── Chuỗi dữ liệu — thang TÍM một sắc, 5 bậc ───────────────
+     Khác gốc rễ so với bản gốc (thang mực): Stripe Dashboard tô chart bằng
+     chính tím thương hiệu, không bằng xám. Lấy nửa ĐẬM của ramp purple
+     (800→400) chứ không phải nửa nhạt: purple300 chỉ đạt 2.31:1 trên nền
+     trắng, dưới sàn 3:1 của vật thể đồ hoạ. Nửa đậm cho 5 bậc đều ≥3.21:1,
+     tỉ lệ sáng giữa hai bậc liền nhau 1.33–1.50 — vẫn phân biệt được.
+     Vì series bây giờ MANG MÀU, tín hiệu ok/warn/bad phải khác hue hẳn —
+     và chúng khác thật: xanh lá / cam / đỏ hồng. */
+  --series-1:#302476;    /* Sail hue-purple800   12.81:1                  */
+  --series-2:#3F32A1;    /* Sail hue-purple700    9.62:1                  */
+  --series-3:#513DD9;    /* Sail hue-purple600    6.96:1                  */
+  --series-4:#625AFA;    /* Sail hue-purple500    4.81:1                  */
+  --series-5:#8D7FFA;    /* Sail hue-purple400    3.21:1                  */
+  --focus:#302476;       /* Sail hue-purple800 = --series-1 · hạng 1      */
+
+  /* ── Bán kính — thang Sail: 4 / 8 / 10 / 999em. CHỈ có bốn bậc.
+     --r-shell lấy radius-lg của HDS (16px) vì Sail không có bậc nào cho
+     một mặt phẳng 1600×900; 10px ở cỡ đó trông như góc vuông. */
+  --r-shell:16px;        /* HDS --hds-space-core-radius-lg                */
+  --r-card:10px;         /* Sail --jybopzu-radius-large                   */
+  --r-inner:8px;         /* Sail --jybopzu-radius-medium                  */
+  --r-menu:8px;          /* Sail --jybopzu-radius-medium                  */
+  --r-sm:4px;            /* Sail --jybopzu-radius-small                   */
+  --r-sheet:10px;        /* Sail --jybopzu-radius-large                   */
+  --r-pill:999em;        /* Sail --jybopzu-radius-rounded                 */
+
+  /* ── Bóng — nhiều tầng, sắc xanh-mực, alpha rất thấp ──────────
+     --sh-card là --jybopzu-shadow-base của Sail (bỏ đuôi transparent).
+     --sh-pop chồng shadow-base lên đúng cặp tầng mà stripe.com dùng cho
+     popover: 0 5px 15px #003B890D + 0 15px 35px #00377014.
+     --sh-shell: tầng 1 là --hds-canary-ui-shadow nguyên văn; tầng 2 suy ra
+     — giữ nguyên hue rgb(50,50,93) của Stripe, nhân blur lên ~3× và hạ
+     alpha .12→.10, vì một khối 1600×900 cần bóng xa hơn 32px mới nổi. */
+  --sh-card:0 2px 5px 0 rgba(64,68,82,.08);
+  --sh-pop:0 2px 5px 0 rgba(64,68,82,.08),0 5px 15px 0 rgba(0,59,137,.051),
+           0 15px 35px 0 rgba(0,55,112,.078);
+  --sh-shell:0 16px 32px rgba(50,50,93,.12),0 50px 100px -20px rgba(50,50,93,.10);
+
+  /* ── Chữ ─────────────────────────────────────────
+     Stripe chạy "sohne-var" (Söhne của Klim) trên marketing — font THƯƠNG
+     MẠI, không phát hành công khai, không nhúng được. Nhưng Sail — hệ của
+     chính Dashboard — không dùng sohne: --jybopzu-typeface-ui là stack hệ
+     điều hành. Lấy stack đó nguyên văn và chèn Inter lên đầu: Inter là
+     grotesque gần sohne nhất trong số font tự do (khẩu độ khép, x-height
+     cao, chữ số tabular), và nó đã được <head> nạp sẵn — không phải sửa
+     <head>, vốn nằm ngoài ba chỗ được phép sửa. */
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,
+         Arial,sans-serif;
+  --mono:'Source Code Pro',ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,
+         monospace;   /* Sail --jybopzu-typeface-monospace + dự phòng Win */
+  /* ── Bí danh tương thích ───────────────────────────────────────────────
+     Lớp JS vẽ chart gọi CSS('--label2'), CSS('--fill4')… từ hệ cũ. Ánh xạ
+     chúng về hệ mới tại MỘT chỗ, thay vì sửa 40+ lời gọi rải rác — và nhờ
+     vậy không tồn tại đường nào lọt lại bảng màu cũ. */
+  --label:var(--ink); --label2:var(--ink2); --label3:var(--ink3); --label4:var(--line);
+  --bg:var(--card); --bg-grouped:var(--page);
+  --separator:var(--line); --separator-opaque:var(--line);
+  --fill:#DCDDDF; --fill2:var(--sub2); --fill3:var(--sub2); --fill4:var(--line2);
+  --blue:var(--brand); --green:var(--ok); --red:var(--bad); --orange:var(--warn);
+  --gray:var(--ink3); --gray3:var(--line);
+  --lift-sm:var(--sh-card); --lift:var(--sh-pop);
+}
+[data-theme="dark"]{
+  /* Sail không phát hành dark trong CSS công khai của docs.stripe.com.
+     Dark ở đây là dark THẬT của Stripe, lấy từ HDS: khối .hds-mode--dark
+     trong bundle stripe.com. Điểm đáng chú ý — dark của Stripe KHÔNG phải
+     xám trung tính, nó là một thang CHÀM (neutralDark), tức nền tối vẫn
+     mang hue của thương hiệu. Đó là lý do đảo hệ này sang dark trông vẫn
+     là Stripe chứ không phải "một dashboard tối bất kỳ". */
+  --page:#0D1738;        /* HDS neutralDark-990 · util-bg-min             */
+  --shell:#101D4E;       /* HDS neutralDark-975                           */
+  --card:#101D4E;        /* HDS neutralDark-975                           */
+  --sub:#122054;         /* HDS neutralDark-950 · util-bg-quiet           */
+  --sub2:#182659;        /* HDS neutralDark-900                           */
+  --line:#23356E;        /* HDS neutralDark-800 · util-border-quiet       */
+  --line2:#182659;       /* HDS neutralDark-900 · surface-border-quiet    */
+  --ink:#FFFFFF;         /* HDS util-text-solid (dark)          16.06:1   */
+  --ink2:#A3B5D6;        /* HDS neutralDark-300 · text-soft      7.75:1   */
+  --ink3:#839BC8;        /* HDS neutralDark-400 · text-subdued   5.73:1   */
+  /* --on-brand: HDS đặt action-fg-onSolid(dark)=util-black, mà util-black
+     ở dark lại giải ra #FFF — trắng trên #7389FF chỉ 3.11:1, hỏng với chữ
+     nút 12px. Thay bằng brand-975 (#0F1137), vẫn là màu trong ramp Stripe,
+     đạt 5.84:1. */
+  --brand:#7389FF;       /* HDS brandDark-400 · util-action-fg-solid      */
+  --brand-600:#92ADFF;   /* HDS brandDark-300 — hover SÁNG lên ở dark     */
+  --brand-50:#171055;    /* HDS brandDark-975 · util-brand-25 (dark)      */
+  --on-brand:#0F1137;    /* HDS brand-975                        5.84:1   */
+  /* Tín hiệu: HDS đảo cặp 100↔600 khi sang dark. Giữ nguyên phép đảo đó. */
+  --ok:#B6F2C7;   --ok-bg:#006F3A;    /* HDS success-100 / success-600    */
+  --warn:#FFD8C6; --warn-bg:#AB3500;  /* HDS orange-100 / orange-600      */
+  --bad:#FEB9AC;  --bad-bg:#A01400;   /* HDS error-100 / error-600        */
+  --series-1:#C3D3FF;    /* HDS brandDark-100   10.77:1                   */
+  --series-2:#A8BFFF;    /* HDS brandDark-200    8.84:1                   */
+  --series-3:#92ADFF;    /* HDS brandDark-300    7.37:1                   */
+  --series-4:#7389FF;    /* HDS brandDark-400    5.16:1                   */
+  --series-5:#5D64FE;    /* HDS brandDark-500    3.61:1                   */
+  --focus:#C3D3FF;       /* HDS brandDark-100 = --series-1 · hạng 1       */
+  --fill:#23356E;        /* HDS neutralDark-800 — tay cuộn                */
+  /* Bóng dark: token của HDS là #0D1738 pha alpha — mà #0D1738 ĐÚNG BẰNG
+     --page, nên bóng đó vô hình. Suy ra: giữ hue #0D1738, nhân sáng ~0.3
+     cho tối hơn nền rồi mới pha alpha. Dark của Stripe vốn tách mặt phẳng
+     bằng KEYLINE (--line) chứ không bằng bóng, nên bóng ở đây chỉ đủ để
+     popover không dính vào card. */
+  --sh-card:0 2px 5px 0 rgba(4,7,17,.55);
+  --sh-pop:0 2px 5px 0 rgba(4,7,17,.55),0 15px 35px 0 rgba(4,7,17,.45);
+  --sh-shell:0 16px 32px rgba(4,7,17,.55),0 50px 100px -20px rgba(4,7,17,.6);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--sans);color:var(--ink);background:var(--page);
+     -webkit-font-smoothing:antialiased;font-size:13px;line-height:1.4}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-thumb{background:var(--fill);border-radius:7px}
+::-webkit-scrollbar-track{background:transparent}
+/* Giao diện tương phản thấp thì viền focus mặc định gần như không thấy.
+   Dùng brand vì đây là chỗ duy nhất brand được phép chen vào: nó không mang
+   nghĩa tốt/xấu, nó chỉ nói "bàn phím đang ở đây". */
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:5px}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CANVAS CỐ ĐỊNH 1600×900 + scale
+   Giữ nguyên từ bản trước: mọi kích thước bên trong là px CỨNG ⇒ layout giống
+   nhau từng pixel trên mọi máy, và không bao giờ phải cuộn trang.
+   Khác một điểm: #stage giờ LÀ cái shell trắng (một mặt phẳng duy nhất), thay
+   cho hai panel kính rời trước đây.
+   ═══════════════════════════════════════════════════════════════════════════ */
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+          background:var(--page);overflow:hidden;scale:.94}
+#stage,#login{width:1600px;height:900px;flex:0 0 auto;transform-origin:center center;
+       position:relative;display:flex;overflow:hidden;
+       background:var(--shell);border-radius:var(--r-shell);box-shadow:var(--sh-shell)}
+#stage[hidden],#login[hidden]{display:none}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TRANG ĐĂNG NHẬP — MỘT CARD CANH GIỮA
+   Trang này chỉ có MỘT việc: bấm một nút. Nút là phần tử lớn nhất trên màn
+   hình và nằm đúng giữa. #login dùng chung hộp 1600×900 và chung hệ số scale
+   với #stage ⇒ nền không nhảy khi chuyển màn.
+   ═══════════════════════════════════════════════════════════════════════════ */
+/* Nền màn đăng nhập là --sub chứ không phải --shell: một card trắng đặt trên
+   nền trắng thì chỉ còn viền hairline giữ nó lại, và ở màn hình xa thì không
+   còn gì. --sub vẫn nằm trong ba sắc độ nền của hệ, nên không phá luật. */
+#login{align-items:center;justify-content:center;background:var(--sub)}
+.logincard{width:440px;padding:40px 44px 30px;border-radius:var(--r-sheet);text-align:center;
+       background:var(--card);border:1px solid var(--line);box-shadow:var(--sh-pop)}
+.loginbrand{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:24px}
+.lmark{width:28px;height:28px;flex:0 0 28px;border-radius:8px;background:var(--brand);
+       color:var(--on-brand);display:flex;align-items:center;justify-content:center}
+.loginbrand b{font-size:14.5px;font-weight:600;letter-spacing:-.02em}
+.logincard h1{font-size:23px;font-weight:600;letter-spacing:-.03em;line-height:1.25;
+       margin-bottom:9px}
+.logincard .lead{font-size:13px;color:var(--ink2);line-height:1.6;margin-bottom:24px}
+
+/* ── Nút Google — phần tử LỚN NHẤT trên màn hình ───────────────────────────
+   Với NextAuth.js ta gọi signIn('google') từ nút của mình, KHÔNG dùng nút do
+   thư viện Google Identity Services sinh ra (nút đó khoá cứng ≤44px cao).
+   Nhưng vẫn phải theo quy định nhận diện của Google cho nút tự dựng:
+   logo G 4 màu bản chính thức · nền #FFFFFF · viền #747775 · chữ Roboto
+   Medium · nhãn đúng chuỗi Google phát hành cho tiếng Việt. */
+#gbtn{width:100%;height:50px;border-radius:var(--r-pill);background:#FFFFFF;
+      border:1px solid #747775;display:flex;align-items:center;justify-content:center;gap:12px;
+      font-family:'Roboto',var(--sans);font-size:15px;font-weight:500;color:#1F1F1F;
+      transition:background .15s ease,box-shadow .15s ease}
+#gbtn:hover{background:#F7F8F8;box-shadow:0 1px 2px rgba(60,64,67,.30),0 1px 3px 1px rgba(60,64,67,.15)}
+#gbtn:active{background:#EFF0F0}
+#gbtn:disabled{opacity:.55;pointer-events:none}
+#gbtn svg{flex:0 0 20px}
+[data-theme="dark"] #gbtn{background:#131314;border-color:#8E918F;color:#E3E3E3}
+[data-theme="dark"] #gbtn:hover{background:#1E1F20}
+.spin{width:16px;height:16px;flex:0 0 16px;border-radius:50%;
+      border:2px solid var(--line);border-top-color:var(--ink);
+      animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* Card canh giữa nhưng khối chữ dài PHẢI canh trái — chữ căn giữa nhiều dòng
+   thì mỗi dòng bắt đầu ở một chỗ khác nhau, mắt phải dò lại từ đầu mỗi dòng. */
+.note{display:flex;gap:9px;margin-top:18px;padding:11px 13px;border-radius:var(--r-inner);
+      background:var(--sub);border:1px solid var(--line);
+      font-size:11.5px;color:var(--ink2);line-height:1.55;text-align:left}
+.note i{flex:0 0 auto;font-style:normal;color:var(--ink3)}
+/* Trạng thái lỗi — bắt buộc nêu RÕ email nào bị từ chối, kèm cách đổi tài khoản */
+.err{margin-top:18px;padding:12px 14px;border-radius:var(--r-inner);text-align:left;
+     background:var(--bad-bg);border:1px solid color-mix(in srgb,var(--bad) 24%,transparent);
+     font-size:12px;line-height:1.55;color:var(--ink2)}
+.err b{display:block;font-size:12.5px;margin-bottom:4px;color:var(--bad);font-weight:600}
+.err code{font-family:var(--mono);font-size:11.5px;background:var(--card);
+          border:1px solid var(--line);padding:1px 5px;border-radius:5px;color:var(--ink)}
+.err button{margin-top:9px;font-size:12px;font-weight:600;color:var(--ink);
+            text-decoration:underline;text-underline-offset:3px}
+.legal{margin-top:22px;font-size:10.5px;color:var(--ink3);line-height:1.6;text-align:center}
+.legal a{color:var(--ink2);text-decoration:underline}
+
+/* Dải mô phỏng — CHỈ có trong prototype, bản thật xoá đi.
+   Cần nó để duyệt được cả 3 nhánh kết quả mà không dựng OAuth thật. */
+#simbar{position:absolute;left:22px;bottom:22px;z-index:5;display:flex;align-items:center;gap:8px;
+        padding:7px 11px;border-radius:var(--r-pill);background:var(--card);
+        border:1px solid var(--line);box-shadow:var(--sh-card);
+        font-size:11px;color:var(--ink3)}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   SIDEBAR — hẹp và dày. 206px, hàng 28px, nhóm có nhãn chữ nhỏ.
+   Không còn là panel rời: nó nằm TRONG shell, ngăn với nội dung bằng đúng
+   một đường hairline 1px. Bề rộng 206 (rail 58) là hằng số của LAY().
+   ═══════════════════════════════════════════════════════════════════════════ */
+#side{width:206px;flex:0 0 206px;display:flex;flex-direction:column;min-width:0;
+      border-right:1px solid var(--line);padding:12px 10px 10px}
+#stage.rail #side{width:58px;flex-basis:58px;padding-left:8px;padding-right:8px}
+#stage.rail .brandtxt,#stage.rail .nvt,#stage.rail .nav .bdg,
+#stage.rail .usage,#stage.rail .acct .at,#stage.rail .acct>.lu{display:none}
+#stage.rail .brand{flex-direction:column;height:auto;gap:6px;padding:2px 0 0}
+#stage.rail #collapse{margin-left:0}
+#stage.rail #collapse .lu{transform:rotate(180deg)}
+#stage.rail .nav{justify-content:center;padding:0}
+#stage.rail .lbl{font-size:0;height:1px;background:var(--line);margin:10px 6px;overflow:hidden}
+#stage.rail .acct{justify-content:center;padding:6px 0}
+
+.brand{display:flex;align-items:center;gap:8px;padding:2px 4px 0;min-height:30px}
+.brandtxt{flex:1 1 auto;min-width:0}   /* long app name wraps inside the sidebar, collapse button stays inside */
+.mark{width:22px;height:22px;flex:0 0 22px;border-radius:6px;color:var(--on-brand);
+      background:var(--brand);display:flex;align-items:center;justify-content:center}
+.brandtxt b{display:block;font-size:13.5px;font-weight:600;letter-spacing:-.02em;
+            line-height:1.2;white-space:normal;overflow:hidden}
+.brandtxt span{display:none}   /* dòng phụ "Digital marketing" — thừa ở mật độ này */
+#collapse{margin-left:auto;width:24px;height:24px;flex:0 0 24px;border-radius:var(--r-sm);
+          color:var(--ink3);display:flex;align-items:center;justify-content:center}
+#collapse:hover{background:var(--sub2);color:var(--ink)}
+
+#nav{flex:1;min-height:0;overflow-y:auto;margin-top:14px}
+.lbl{font-size:10px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;
+     color:var(--ink3);padding:0 6px;margin:12px 0 5px;white-space:nowrap}
+.lbl:first-child{margin-top:0}
+.nav{width:100%;height:28px;display:flex;align-items:center;gap:8px;padding:0 7px;
+     border-radius:var(--r-sm);font-size:12.5px;color:var(--ink2);text-align:left;
+     white-space:nowrap;margin-bottom:1px}
+.nav:hover{background:var(--sub2);color:var(--ink)}
+/* Trang đang mở dùng NỀN, không dùng màu brand. Một thanh nav xanh đặc là
+   mảng màu lớn nhất màn hình, và nó tranh mất chỗ của thứ duy nhất đáng nổi
+   bật trong dashboard: con số vượt ngưỡng. */
+.nav.on{background:var(--sub2);color:var(--ink);font-weight:500}
+.nav .ic{width:16px;flex:0 0 16px;display:flex;align-items:center;justify-content:center;
+         color:var(--ink3)}
+.nav.on .ic{color:var(--ink)}
+.nav .ic .lu{width:14px;height:14px}
+.nav .nvt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.nav .bdg{font-size:10px;font-weight:600;color:var(--ink3);background:var(--sub2);
+          border-radius:var(--r-pill);padding:1px 5px;min-width:17px;text-align:center;
+          font-variant-numeric:tabular-nums}
+.nav.on .bdg{background:var(--card);border:1px solid var(--line)}
+.nav .bdg.alert{color:var(--warn);background:var(--warn-bg)}
+
+/* ── Đáy sidebar: đồng hồ dữ liệu + hàng tài khoản ─────────────────────────
+   Tài khoản chuyển từ góc trên phải (bản Liquid Glass) xuống đây. Lý do:
+   header giờ chỉ cao 46px và phải chứa bộ lọc + xuất dữ liệu + cảnh báo —
+   nhồi thêm tên người dùng vào đó thì không còn chỗ cho hành động nào.
+   Hai con số của đồng hồ TÍNH TỪ ROWS, không gõ tay. */
+.sfoot{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.usage{padding:8px 7px 10px}
+.uhd{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink2);white-space:nowrap}
+.uhd b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.utrack{height:3px;border-radius:3px;background:var(--sub2);margin:7px 0 6px;overflow:hidden}
+.ufill{height:100%;border-radius:3px;background:var(--ink)}
+.unote{font-size:10.5px;color:var(--ink3);line-height:1.4}
+.ubtn{width:100%;height:28px;margin-top:8px;border-radius:var(--r-sm);
+      background:var(--ink);color:var(--shell);font-size:12px;font-weight:600}
+.ubtn:hover{opacity:.86}
+.acct{width:100%;display:flex;align-items:center;gap:8px;padding:6px 7px;
+      border-radius:var(--r-sm);text-align:left}
+.acct:hover{background:var(--sub2)}
+.av{width:24px;height:24px;flex:0 0 24px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-size:10.5px;font-weight:600;color:var(--on-brand);
+    background:var(--brand)}
+.acct .at{flex:1;min-width:0;overflow:hidden}
+.acct .an{display:block;font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;
+          text-overflow:ellipsis}
+.acct .ae{display:block;font-size:10.5px;color:var(--ink3);white-space:nowrap;
+          overflow:hidden;text-overflow:ellipsis}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MAIN + HEADER
+   ═══════════════════════════════════════════════════════════════════════════ */
+#main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
+#top{height:46px;flex:0 0 46px;display:flex;align-items:center;gap:9px;padding:0 14px;
+     border-bottom:1px solid var(--line);position:relative;z-index:20}
+/* Breadcrumb: icon của trang + tên trang. Cùng một hàng với mọi hành động. */
+.htitle{display:flex;align-items:center;gap:7px;min-width:0;font-size:12.5px;color:var(--ink2)}
+.htitle .lu{color:var(--ink3)}
+.htitle b{font-size:12.5px;font-weight:500;color:var(--ink);white-space:nowrap;
+          overflow:hidden;text-overflow:ellipsis}
+.topright{display:flex;align-items:center;gap:7px;margin-left:auto}
+.sync{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink3);
+      white-space:nowrap;padding-right:3px}
+.sync b{color:var(--ink2);font-weight:500;font-variant-numeric:tabular-nums}
+.led{width:6px;height:6px;border-radius:50%;background:var(--ok);transition:background .2s ease}
+.led.busy{background:var(--warn)}
+@keyframes osspin{to{transform:rotate(360deg)}}
+.ibtn.spin .lu{animation:osspin .52s linear}
+@keyframes syncflash{0%{background:var(--sub2)}100%{background:transparent}}
+.sync b.flash{border-radius:5px;padding:0 3px;margin:0 -3px;animation:syncflash .7s ease}
+
+/* Nút header: pill viền hairline, nền card. Chỉ MỘT nút được tô brand —
+   "Bộ lọc", vì nó là hành động chính của một dashboard theo dõi. */
+.ibtn{position:relative;height:29px;min-width:29px;padding:0 12px;border-radius:var(--r-pill);
+      border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:12px;
+      display:flex;align-items:center;gap:6px;justify-content:center;white-space:nowrap}
+.ibtn:hover{color:var(--ink);background:var(--sub)}
+.ibtn.pri{background:var(--brand);border-color:var(--brand);color:var(--on-brand);font-weight:600}
+.ibtn.pri:hover{background:var(--brand-600);border-color:var(--brand-600);color:var(--on-brand)}
+.ibtn.icon{width:29px;padding:0}
+.ibtn s{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;padding:0 4px;
+        border-radius:var(--r-pill);background:var(--bad);color:#fff;font-size:9.5px;
+        font-weight:600;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.wrap{position:relative}
+
+/* Popover — dùng chung cho cảnh báo (header) và tài khoản (sidebar) */
+.pop{position:absolute;top:36px;right:0;width:264px;padding:5px;z-index:40;
+     background:var(--card);border:1px solid var(--line);border-radius:var(--r-menu);
+     box-shadow:var(--sh-pop)}
+.pop.up{top:auto;bottom:36px;right:auto;left:0;width:214px}
+.pop .h{font-size:10px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;
+        color:var(--ink3);padding:8px 9px 4px}
+.pop .r{display:flex;align-items:center;gap:9px;height:30px;padding:0 9px;font-size:12.5px;
+        border-radius:var(--r-sm);width:100%;text-align:left;color:var(--ink)}
+.pop .r .lu{color:var(--ink3)}
+.pop .r i{width:7px;height:7px;border-radius:50%;flex:0 0 7px}
+.pop .r b{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600}
+.pop button.r:hover{background:var(--sub2)}
+.pop .sep{height:1px;background:var(--line);margin:4px 0}
+
+/* ── Grid nội dung — CHIỀU CAO HARDCODE ───────────────────────────────────
+   46(header) + 20 + 52 + 14 + 118 + 14 + 301 + 14 + 301 + 20 = 900 */
+#body{flex:1;min-height:0;padding:20px 24px;display:flex;flex-direction:column;gap:14px;
+      overflow:hidden}
+#greet{height:52px;flex:0 0 52px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+#kpis{height:118px;flex:0 0 118px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+/* Row 2 và Row 3 CAO BẰNG NHAU ⇒ 4 card chart cùng một chiều cao vẽ */
+#row2{height:301px;flex:0 0 301px;display:flex;gap:14px}
+#row3{height:301px;flex:0 0 301px;display:flex;gap:14px}
+/* Trang "Nguồn dữ liệu" ẩn băng KPI ⇒ dư đúng 132px ở đáy. Hai hàng còn lại
+   giãn ra lấp chỗ đó, thay vì để một vệt trắng không ai giải thích được.
+   Chỉ trang này mới bỏ px cứng — ba trang theo dõi vẫn phải khoá pixel để
+   bốn chart cao bằng nhau. */
+#body.nokpi #row2,#body.nokpi #row3{flex:1 1 0;height:auto}
+/* Lời chào TRƯỚC, dòng bối cảnh SAU — người đọc cần biết mình đang ở đâu
+   trước khi cần biết kỳ nào. 24 + 4 + 15 ≈ 43, vừa băng 52px. */
+.ghi{font-size:20px;font-weight:600;letter-spacing:-.03em;line-height:1.2;
+     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gday{font-size:11px;color:var(--ink3);margin-top:4px;white-space:nowrap;
+      overflow:hidden;text-overflow:ellipsis}
+
+/* ── Card ────────────────────────────────────────────────────────────────
+   Viền hairline + bóng gần như không thấy. Không kính, không blur: số liệu
+   phải nằm trên một nền ổn định thì 11px mới đọc được. */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);
+      box-shadow:var(--sh-card);padding:14px;display:flex;flex-direction:column;
+      min-width:0;overflow:hidden}
+.ct{font-size:13px;font-weight:600;letter-spacing:-.015em;line-height:1.25}
+.cs{font-size:11px;color:var(--ink3);margin-top:3px;line-height:1.4}
+.chead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+       height:43px;flex:0 0 43px}
+.plot{flex:1;min-height:0;min-width:0}
+.plot svg{display:block}
+
+/* ── KPI ─────────────────────────────────────────────────────────────────
+   26(nhãn) + 32(số + pill) + 34(sparkline) + 26(chân) = 118 đúng bằng băng. */
+.kpi{padding:0}
+.kl{height:26px;flex:0 0 26px;display:flex;align-items:center;gap:7px;padding:0 13px;
+    font-size:11.5px;color:var(--ink2)}
+.kv{height:32px;flex:0 0 32px;display:flex;align-items:baseline;gap:8px;padding:0 13px;
+    font-size:23px;font-weight:600;letter-spacing:-.035em;line-height:1;
+    font-variant-numeric:tabular-nums}
+/* Pill delta — nền nhạt, không phải chữ màu trần. Ở mật độ này một chữ xanh
+   11px lẫn vào chữ xám 11px bên cạnh; cái pill thì không lẫn. */
+.del{font-size:10.5px;font-weight:600;border-radius:var(--r-pill);padding:2px 6px;
+     display:inline-flex;align-items:center;gap:2px;line-height:1.25}
+.del.u{color:var(--ok);background:var(--ok-bg)}
+.del.d{color:var(--bad);background:var(--bad-bg)}
+.del.n{color:var(--ink3);background:var(--sub2)}
+.del .lu{width:10px;height:10px;stroke-width:2.6}
+.kspark{height:34px;flex:0 0 34px;padding:0 13px}
+/* Chân thẻ tách bằng hairline. Nội dung là NGƯỠNG, không phải chú thích cho đẹp. */
+.ks{height:26px;flex:0 0 26px;display:flex;align-items:center;gap:6px;padding:0 13px;
+    margin-top:auto;border-top:1px solid var(--line2);font-size:10.5px;color:var(--ink3)}
+.ks .lu{flex:0 0 auto}
+.ks.ok .lu{color:var(--ok)}
+.ks.bad .lu{color:var(--bad)}
+.ks.bad{color:var(--ink2)}
+
+/* ── Segmented control ───────────────────────────────────────────────────── */
+.seg{display:flex;gap:2px;background:var(--sub2);border-radius:var(--r-pill);padding:2px;
+     flex:0 0 auto}
+.seg button{font-size:11.5px;padding:0 11px;height:24px;border-radius:var(--r-pill);
+            color:var(--ink2);white-space:nowrap}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:var(--sh-card)}
+.seg.sm button{font-size:11px;padding:0 10px;height:22px}
+
+/* ── Chip bộ lọc đang áp ─────────────────────────────────────────────────── */
+.chips{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;overflow:hidden}
+.chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;
+      border-radius:var(--r-pill);border:1px solid var(--line);background:var(--sub);
+      font-size:11.5px;color:var(--ink2);white-space:nowrap}
+.chip:hover{border-color:var(--ink3);color:var(--ink)}
+.chip b{font-weight:600}
+.chip button{font-size:11.5px;color:var(--ink3);display:inline-flex;align-items:center}
+.chip button:hover{color:var(--ink)}
+
+/* ── Bảng ────────────────────────────────────────────────────────────────── */
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;
+         color:var(--ink3);text-align:right;padding:6px 9px;position:sticky;top:0;
+         background:var(--sub);white-space:nowrap;z-index:2;
+         border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+thead th:first-child{text-align:left}
+tbody td{padding:5px 9px;border-bottom:1px solid var(--line2);text-align:right;
+         font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody td:first-child{text-align:left;font-weight:500}
+tbody tr:hover td{background:var(--sub)}
+tfoot td{padding:6px 9px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;
+         border-top:1px solid var(--line);background:var(--sub)}
+tfoot td:first-child{text-align:left}
+/* Ô nhiệt: mực pha loãng, không phải màu. Đậm = cao. CPL là chỉ số NGƯỢC nên
+   nó — và chỉ nó — được pha bằng --bad. */
+.heat{border-radius:5px;padding:2px 7px;display:inline-block;min-width:58px;text-align:right}
+.tscroll{flex:1;min-height:0;overflow-y:auto;margin-top:2px}
+th.srt{cursor:pointer} th.srt:hover{color:var(--ink)}
+.role{font-size:9.5px;font-weight:600;padding:2px 6px;border-radius:var(--r-pill);
+      background:var(--sub2);color:var(--ink3);letter-spacing:.02em}
+.mono{font-family:var(--mono);font-size:11.5px}
+
+/* ── Ô icon vuông của kênh — dấu hiệu nhận dạng của bộ này ────────────────
+   16px, bo 4px, nền là màu thương hiệu THẬT của nền tảng. */
+.sq{width:16px;height:16px;flex:0 0 16px;border-radius:4px;display:inline-flex;
+    align-items:center;justify-content:center;background:var(--sub2);vertical-align:-3px}
+.sq .lu{width:10px;height:10px;stroke-width:2.2;color:var(--ink2)}
+.cn{display:flex;align-items:center;gap:8px;min-width:0}
+.cn .nm{overflow:hidden;text-overflow:ellipsis}
+
+/* ── Danh sách xếp hạng / dòng key-value ──────────────────────────────────── */
+.rank{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;margin-top:2px}
+.rk{width:100%;text-align:left;padding:7px 0;flex:1;display:flex;flex-direction:column;
+    justify-content:center;min-height:36px}
+.rkh{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;
+     margin-bottom:6px;gap:10px}
+.rkh b{font-weight:500}
+.rkh span{color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.track{height:4px;border-radius:var(--r-pill);background:var(--sub2);overflow:hidden}
+.fill-b{height:100%;border-radius:var(--r-pill)}
+.rk:hover .rkh b,.rk.sel .rkh b{color:var(--ink)}
+
+/* ── Chú giải (legend) ────────────────────────────────────────────────────
+   Nằm TRÊN chart, căn trái. CHỈ có ở donut và line nhiều đường.
+   Nội dung chỉ là màu ↔ tên nhóm — số liệu đã ở tooltip và bảng. */
+.lgd{flex:0 0 24px;height:24px;display:flex;flex-wrap:wrap;align-items:center;
+     align-content:center;gap:4px 14px;font-size:11px;overflow:hidden;white-space:nowrap}
+.lgd.two{flex:0 0 44px;height:44px}
+.lgd .li{display:inline-flex;align-items:center;gap:6px;height:18px;min-width:0}
+.lgd .li i{width:8px;height:8px;flex:0 0 8px;border-radius:2.5px}
+.lgd .li b{font-weight:400;color:var(--ink2);overflow:hidden;text-overflow:ellipsis}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DRAWER BỘ LỌC + SCRIM
+   Trượt từ phải, làm mờ nền phía sau, ẩn HOÀN TOÀN khi đóng (visibility, không
+   chỉ transform — nếu không thì Tab vẫn tới được mọi nút bên trong).
+   ═══════════════════════════════════════════════════════════════════════════ */
+#scrim{position:absolute;inset:0;background:rgba(18,20,24,.26);z-index:50;opacity:0;
+       pointer-events:none;transition:opacity .18s ease}
+[data-theme="dark"] #scrim{background:rgba(0,0,0,.52)}
+#drawer{position:absolute;top:0;right:0;bottom:0;width:330px;z-index:60;
+        padding:16px 18px 18px;background:var(--card);border-left:1px solid var(--line);
+        box-shadow:var(--sh-pop);display:flex;flex-direction:column;overflow-y:auto;
+        transform:translateX(100%);visibility:hidden;
+        transition:transform .26s cubic-bezier(.32,.72,0,1),visibility 0s linear .26s}
+#stage.drawer #scrim{opacity:1;pointer-events:auto}
+#stage.drawer #drawer{transform:none;visibility:visible;
+        transition:transform .26s cubic-bezier(.32,.72,0,1)}
+.grab{display:none}   /* tay nắm kiểu sheet iOS — không thuộc hệ này */
+.dh{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+.dh b{font-size:15px;font-weight:600;letter-spacing:-.02em}
+.fl{font-size:10px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--ink3);margin:16px 0 7px}
+.fin{height:32px;border-radius:var(--r-sm);background:var(--sub);display:flex;
+     align-items:center;justify-content:space-between;padding:0 10px;font-size:12.5px;
+     color:var(--ink);width:100%;border:1px solid var(--line)}
+.fin:focus{border-color:var(--brand);background:var(--card)}
+/* Ô tick vẽ bằng MỰC, không bằng brand: chọn/không chọn không phải tốt/xấu. */
+.cbx{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--ink2);
+     padding:5px 0;width:100%;text-align:left}
+.cbx:hover{color:var(--ink)}
+.box{width:15px;height:15px;flex:0 0 15px;border-radius:4px;border:1px solid var(--line);
+     display:flex;align-items:center;justify-content:center;color:transparent}
+.box.on{background:var(--ink);border-color:var(--ink);color:var(--shell)}
+.box .lu{width:10px;height:10px;stroke-width:3}
+.cbx span.n{margin-left:auto;font-size:10.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.dates{display:flex;gap:9px;margin-top:8px}
+.dates label{flex:1;display:flex;flex-direction:column;gap:5px;font-size:10.5px;color:var(--ink3)}
+.dates input{height:31px;border-radius:var(--r-sm);background:var(--sub);
+             border:1px solid var(--line);padding:0 9px;font-size:12px;color:var(--ink);
+             font-family:var(--sans)}
+.dates input:focus{border-color:var(--brand);background:var(--card)}
+.dfoot{display:flex;gap:9px;margin-top:auto;padding-top:18px}
+/* Nút chính của drawer/modal là MỰC, không phải brand: brand đã dành cho nút
+   "Bộ lọc" ở header, và hai nút brand trên cùng một màn thì không còn nút nào
+   là chính nữa. */
+.dbtn{flex:1;text-align:center;font-size:12.5px;height:34px;border-radius:var(--r-sm);
+      font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.dbtn.ghost{background:var(--card);border:1px solid var(--line);color:var(--ink2)}
+.dbtn.ghost:hover{color:var(--ink);border-color:var(--ink3);background:var(--sub)}
+.dbtn.pri{background:var(--ink);color:var(--shell)}
+.dbtn.pri:hover{opacity:.87}
+/* Toggle — thân MỰC khi bật. Xanh systemGreen của bản cũ là màu trạng thái,
+   mà một công tắc bật không phải là "tốt". */
+.sw{width:36px;height:20px;flex:0 0 36px;border-radius:var(--r-pill);background:var(--sub2);
+    border:1px solid var(--line);position:relative;transition:background .16s ease;
+    margin-left:auto}
+.sw i{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+      background:var(--ink3);transition:transform .16s ease,background .16s ease}
+.sw.on{background:var(--ink);border-color:var(--ink)}
+.sw.on i{transform:translateX(16px);background:var(--shell)}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MODAL XUẤT DỮ LIỆU — hai bước
+   Bấm "Xuất dữ liệu" KHÔNG tải file ngay: mở bảng chọn phạm vi + cột, xem
+   trước số dòng, rồi mới bấm Tải xuống.
+   ═══════════════════════════════════════════════════════════════════════════ */
+#modal{position:absolute;inset:0;z-index:70;display:none;align-items:center;
+       justify-content:center;background:rgba(18,20,24,.26)}
+[data-theme="dark"] #modal{background:rgba(0,0,0,.52)}
+#stage.modal #modal{display:flex}
+.sheet{width:600px;max-height:780px;display:flex;flex-direction:column;overflow:hidden;
+       background:var(--card);border:1px solid var(--line);border-radius:var(--r-sheet);
+       box-shadow:var(--sh-pop)}
+.sh{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 0}
+.sh b{font-size:15px;font-weight:600;letter-spacing:-.02em}
+.sb{flex:1;min-height:0;overflow-y:auto;padding:0 20px 4px}
+.sf{display:flex;align-items:center;gap:10px;padding:14px 20px 16px;
+    border-top:1px solid var(--line)}
+.sf .cs{flex:1;margin:0}
+.sf .dbtn{flex:0 0 auto;padding:0 18px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.rad{display:flex;align-items:center;gap:9px;font-size:12.5px;padding:6px 0;
+     width:100%;text-align:left;color:var(--ink2)}
+.rad:hover{color:var(--ink)}
+.rad .dot{width:15px;height:15px;flex:0 0 15px;border-radius:50%;border:1px solid var(--line);
+          display:flex;align-items:center;justify-content:center}
+.rad .dot::after{content:'';width:7px;height:7px;border-radius:50%;background:transparent}
+.rad.on{color:var(--ink)}
+.rad.on .dot{border-color:var(--ink)} .rad.on .dot::after{background:var(--ink)}
+.rad .n{margin-left:auto;font-size:10.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+       color:var(--ink2);font-size:12.5px;text-align:center}
+.empty b{font-size:14px;color:var(--ink);margin-bottom:6px;font-weight:600}
+.ok{display:inline-flex;align-items:center;gap:5px;color:var(--ok);font-weight:600}
+
+/* ── Thanh cuộn overlay ───────────────────────────────────────────────────
+   Thanh cuộn hệ thống ĂN chiều rộng layout: nó hiện ra thì mọi biểu đồ trong
+   cột đó bị vẽ lại hẹp đi 8px. Vẽ riêng một cái nổi lên trên thì chiều rộng
+   nội dung không bao giờ đổi. */
+.oscroll{scrollbar-width:none;-ms-overflow-style:none}
+.oscroll::-webkit-scrollbar{width:0;height:0}
+.oscb{position:fixed;z-index:90;width:7px;border-radius:9px;background:var(--ink3);
+      opacity:0;pointer-events:none;transition:opacity .22s ease}
+.oscb.on{opacity:.3;pointer-events:auto}
+.oscb.on:hover,.oscb.drag{opacity:.58}
+
+.tip{position:fixed;pointer-events:none;z-index:80;background:var(--card);
+     border-radius:var(--r-menu);box-shadow:var(--sh-pop);border:1px solid var(--line);
+     padding:9px 11px;font-size:11.5px;opacity:0;transition:opacity .1s}
+.tip b{display:block;font-size:10.5px;color:var(--ink3);font-weight:500;margin-bottom:5px}
+.tip .r{display:flex;align-items:center;gap:7px;margin-top:3px;color:var(--ink2)}
+.tip .r i{width:7px;height:7px;border-radius:50%}
+.tip .r span{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums;
+             padding-left:16px;color:var(--ink)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ── ICON — Lucide ────────────────────────────────────────────────────────
+   Một bộ icon duy nhất cho cả dashboard: Lucide, lưới 24×24, không tô.
+   Sprite <symbol> nằm ngay đầu <body>; mọi chỗ gọi qua ico('ten').
+   Nét 1.7 thay cho 2 của bản trước — hệ này mảnh hơn ở mọi chỗ khác, một
+   icon nét 2px bên cạnh chữ 12px trông đậm hơn cả chữ. */
+.lu{width:16px;height:16px;flex:0 0 auto;display:block;
+    fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.lu-sm{width:14px;height:14px}
+.lu-xs{width:11px;height:11px;stroke-width:2.2}
+.mark .lu{width:13px;height:13px;stroke-width:2}
+.lmark .lu{width:16px;height:16px;stroke-width:2}
+.chip button{display:inline-flex;align-items:center;justify-content:center}
+.box .lu{width:10px;height:10px;stroke-width:3}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   LỚP PHỦ STRIPE — những luật component mà đổi token không nói được
+   Mỗi luật dưới đây tồn tại vì MỘT trong ba lý do: (a) hệ Stripe quy định
+   một hành vi component khác hẳn bản gốc, (b) một giá trị hardcode trong
+   bản gốc vỡ khi token đổi, (c) sàn tương phản 4.5:1 cho chữ 10px.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* ① Sàn cỡ chữ 10px + thang chữ nguyên ─────────────────────────
+   Bản gốc có hai chỗ 9.5px — dưới sàn. Và cả hệ dùng bậc .5px (10.5 / 11.5 /
+   12.5 / 13.5 / 14.5), trong khi thang của Stripe không có bậc lẻ nào. Làm
+   TRÒN XUỐNG số nguyên, không làm tròn lên: xuống thì không ô nào có thể
+   tràn, mà layout ở đây là px cứng nên tràn là vỡ. Hai chỗ 9.5px là ngoại
+   lệ duy nhất được nâng lên 10px, vì đó là sàn đọc. */
+.role,.ibtn s{font-size:10px}
+.legal,.unote,.acct .ae,.av,.del,.ks,.cbx span.n,.dates label,.rad .n,
+.tip b{font-size:10px}
+.note,.err code,.uhd,.sync,.kl,.seg button,.chip,.chip button,.mono,
+.tip{font-size:11px}
+.nav,.htitle,.htitle b,.pop .r,.fin,.cbx,.dbtn,.rad,.empty,
+.err b{font-size:12px}
+.brandtxt b{font-size:13px}
+.loginbrand b{font-size:14px}
+
+/* ② Nhịp 4px cho hộp card ───────────────────────────────────
+   Thang khoảng cách của Sail (--jybopzu-space-*) là 2/4/6/8/12/16/20/24…
+   Bản gốc đệm card 14px và đệm KPI ngang 13px — cả hai đều lệch thang.
+   Lượt trước đã nâng lên 16px (space-200). PHẢI HẠ LẠI 14px, và đây là
+   ngoại lệ có chủ ý so với thang Sail — lý do nằm ở JS, vốn không được sửa:
+
+     · LAY() tính kích thước SVG bằng hằng số `CARD_PAD=14`:
+         plot=(w,bandH)=>({w:w-CARD_PAD*2, h:bandH-CARD_PAD*2-CHEAD})
+       Đệm 16px ⇒ hộp .plot hẹp đi 4px + viền 2px = 6px, trong khi <svg>
+       vẫn được vẽ theo số 14 ⇒ overflow:hidden CẮT 6px mép phải của cả 4
+       chart. Đo thật: p2b box 898px, svg 904px. Thấy rõ ở chart "Xu hướng
+       Doanh thu" — nhãn trục 30/07 và đoạn đường cuối bị xén.
+     · Thẻ KPI còn nặng hơn: spark vẽ `sw = L.kpiW-28` (= 13px đệm ×2 + 2px
+       viền). Đệm 16px ⇒ svg 231px trong hộp 225px.
+     · Và `.card{padding}` đặt cuối stylesheet thắng `.kpi{padding:0}` (cùng
+       độ ưu tiên, đứng sau) ⇒ hàng chân .ks bị đẩy khỏi băng 118px và bị
+       cắt mất. Dùng :not(.kpi) để chặn đúng chỗ đó.
+
+   Kết luận: nhịp đệm ở hệ này do JS quyết định, không do thang spacing.
+   14 / 13 giữ nguyên; thang Sail được tôn trọng ở mọi chỗ CSS tự quyết
+   (gap 14, body 20×24, pill 2×6, nav 8…). Ghi rõ trong DESIGN.md §5. */
+.card:not(.kpi){padding:14px}
+.kl,.kv,.kspark,.ks{padding-left:13px;padding-right:13px}
+
+/* ③ Mục đang mở tô TÍM, không tô xám ─────────────────────────
+   Đây là chỗ hệ Stripe nói ngược hẳn bản gốc. Bản gốc cấm brand trên nền
+   lớn để con số vượt ngưỡng được nổi nhất. Stripe Dashboard thì ngược: mục
+   nav đang mở là chữ tím trên nền tím nhạt, và đó là dấu hiệu nhận dạng
+   mạnh nhất của hệ. Ở đây nó không tranh chỗ với cảnh báo vì cảnh báo đã
+   đổi sang hue đỏ-hồng/cam, cách xa tím. #513DD9 trên #F2EBFF = 6.3:1. */
+.nav.on{background:var(--brand-50);color:var(--brand-600);font-weight:600}
+.nav.on .ic{color:var(--brand-600)}
+.nav.on .bdg{background:var(--card);border:1px solid var(--line);color:var(--ink2)}
+/* Dark: --brand-50 giải ra #171055 (HDS brandDark-975). Trên --card #101D4E
+   đó là 1.05:1 — mục đang mở BIẾN MẤT, xác nhận bằng ảnh render dark. Lỗi
+   này có gốc từ HDS: brand-25 của nó được thiết kế để nằm trên util-bg-min
+   (#0D1738), không phải trên bề mặt card. Thay bằng --line (#23356E, HDS
+   neutralDark-800) làm nền: 1.38:1 so với card — bậc tách mạnh nhất còn
+   trong hệ mà không phải bịa màu. Chữ nâng lên --focus (#A8BFFF,
+   brandDark-200) = 6.40:1, thay cho brand-600 chỉ 3.74:1.
+   Vẫn giữ nguyên LUẬT ③ (mục đang mở tô brand, không tô xám): nền mang hue
+   chàm-tím của ramp, chữ và icon mang brand. Chỉ đổi bậc, không đổi luật. */
+[data-theme="dark"] .nav.on{background:var(--line);color:var(--focus)}
+[data-theme="dark"] .nav.on .ic{color:var(--focus)}
+[data-theme="dark"] .nav.on .bdg{background:var(--page);border-color:var(--line);
+   color:var(--ink2)}
+
+/* ④ Nút chọn của segmented control phải có KEYLINE ─────────────────
+   Rãnh --sub2 (#EBEEF1) và viên đang chọn --card (#FFF) chỉ chênh 1.16:1.
+   Ở bản gốc bóng --sh-card đủ tách, nhưng --sh-card của Sail nhạt hơn nhiều
+   (alpha .08 / blur 5px). Thêm một keyline gray150 để viên chọn còn thấy. */
+.seg button.on{border:1px solid var(--line)}
+
+/* ⑤ Nút chính của drawer & modal đổi từ MỰC sang TÍM ───────────────
+   Bản gốc để nút chính của drawer/modal là mực, lý do: không thể có hai nút
+   brand trên một màn. Lý do đó không còn đúng ở đây — drawer và modal đều
+   nằm SAU một lớp scrim che hết header, nên nút "Bộ lọc" tím không bao giờ
+   xuất hiện cùng khung hình. Mà nút chính tím là thứ Stripe Dashboard làm ở
+   mọi nơi. .ubtn (nâng gói) giữ nguyên mực: nó là quảng cáo, không phải
+   hành động chính của màn. */
+.dbtn.pri{background:var(--brand);color:var(--on-brand);box-shadow:var(--sh-card)}
+.dbtn.pri:hover{background:var(--brand-600);opacity:1}
+
+/* ⑥ Sửa hardcode #fff trong huy hiệu cảnh báo ────────────────────
+   .ibtn s viết cứng color:#fff trên nền var(--bad). Ở dark, --bad là #FEB9AC
+   (đảo 100↔600 của HDS) — trắng trên đó là 1.6:1, mất hẳn chữ. Dùng --shell:
+   light = #FFF trên #B3093C (6.95:1), dark = #101D4E trên #FEB9AC (9.75:1). */
+.ibtn s{color:var(--shell)}
+
+/* ⑦ Vòng focus kiểu Sail ────────────────────────────────────
+   Sail: --jybopzu-shadow-focus: 0 0 0 4px rgb(1 150 237 / 36%) — một quầng
+   XANH 4px mờ, không phải nét đặc. Dựng lại bằng outline (outline không bị
+   overflow:hidden cắt, box-shadow thì bị). Giữ nguyên hue xanh của Sail dù
+   brand là tím: đó là chủ ý của Stripe — vòng focus không được lẫn với màu
+   trạng thái chọn/đang mở. */
+:focus-visible{outline:3px solid rgba(1,150,237,.36);outline-offset:1px;
+               border-radius:var(--r-sm)}
+
+/* ⑧ Gradient mesh — CHỈ ở màn đăng nhập ────────────────────────
+   Quyết định: KHÔNG bê mesh vào dashboard. Mesh làm độ sáng nền thay đổi
+   theo vùng; mọi con số 10–11px trên đó đổi tương phản tuỳ chỗ nó rơi vào,
+   và một băng KPI 5 cột thì 5 thẻ sẽ đọc khó dễ khác nhau. Vô lý.
+   Nhưng bỏ hẳn thì mất đặc trưng nhìn-là-biết-Stripe. Chỗ nó CÓ ÍCH là màn
+   đăng nhập: nền đó không mang một chữ số nào, mọi chữ đều nằm trong card
+   trắng đục ở giữa, và đó lại đúng là lúc cần nói "đây là sản phẩm nào".
+   Các điểm màu lấy từ gradient thật của stripe.com:
+   --gradient-stat-* = #635BFF / #EE30FB / #FFD601, --bento-right-blob = #FF6118. */
+#login{background:var(--sub)}
+#login::before{content:'';position:absolute;inset:-20%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(42% 46% at 18% 22%,rgba(99,91,255,.42) 0%,rgba(99,91,255,0) 68%),
+    radial-gradient(38% 42% at 78% 18%,rgba(238,48,251,.26) 0%,rgba(238,48,251,0) 66%),
+    radial-gradient(46% 40% at 86% 78%,rgba(255,214,1,.22) 0%,rgba(255,214,1,0) 64%),
+    radial-gradient(40% 44% at 12% 84%,rgba(255,97,24,.20) 0%,rgba(255,97,24,0) 66%);
+  filter:blur(18px)}
+[data-theme="dark"] #login::before{opacity:.55}
+/* Chỉ .logincard cần nâng: nó là khối KHÔNG định vị, mà ::before lại là
+   absolute ⇒ mesh vẽ đè lên card. #simbar thì đã sẵn absolute + z-index:5
+   — đừng chạm vào nó: đặt lại position:relative thì nó văng ra giữa màn.
+   Đã gây lỗi thật ở lần render thứ hai. */
+.logincard{position:relative;z-index:1}
+
+/* ⑨ Dấu thương hiệu mang chính dải gradient đó ───────────────────
+   Hai ô logo là vật thể nhỏ nhất và cố định nhất trên màn — đặt gradient ở
+   đây thì nó là một dấu nhận dạng, không phải một cái nền gây nhiễu. Cùng
+   hai chặn màu #635BFF → #EE30FB của --gradient-stat-* trên stripe.com. */
+.mark,.lmark{background:linear-gradient(135deg,#635BFF 0%,#EE30FB 100%)}
+
+/* ⑩ Card nổi bằng BÓNG, không bằng viền đậm ─────────────────────
+   Stripe Dashboard: mặt phẳng trắng + keyline rất nhạt + bóng base. --line
+   của Sail (gray150) đậm hơn --line của bản gốc khá nhiều, nên riêng card
+   hạ xuống gray100 để bóng là thứ làm việc tách lớp, đúng luật của hệ. */
+.card{border-color:var(--line2)}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   A1 · MẶT SÀN XÁM DƯỚI CARD
+   ────────────────────────────────────────────────────────────────────────────
+   Vấn đề: #body thừa kế nền trắng của #stage (--shell = gray0). Card cũng
+   gray0. Hai mặt phẳng CÙNG MỘT MÀU, chỉ còn keyline gray100 1px giữ chúng
+   lại — mà gray100 trên gray0 là 1.19:1, ở khoảng cách ngồi làm việc thì
+   card không đọc là vật thể nổi nữa, nó đọc là một khung kẻ.
+
+   Chọn bậc nào trong thang hue-gray của Sail (0 → 50 → 100 → 150):
+     · gray50  #F6F8FA — chênh gray0 chỉ 1.06:1. Đây chính là bậc Sail đặt
+       cho backgroundColor-container. Ở diện tích nhỏ (input, pill) thì đủ;
+       trải trên 1345×772 thì không ai thấy mép card. Loại.
+     · gray150 #D5DBE1 — chênh 1.42:1. Đủ thấy, nhưng đây là bậc Sail dành
+       cho BORDER (borderColor-neutral). Lấy màu viền làm nền thì nền cạnh
+       tranh sáng với chính viền card (cũng gray100/150) ⇒ viền biến mất,
+       và mảng xám lớn đó kéo tương phản của chữ 10px --ink3 trên nền card
+       xuống theo cảm nhận. Quá nặng cho một mặt sàn. Loại.
+     · gray100 #EBEEF1 — chênh gray0 1.19:1, ĐÚNG bậc --page đang dùng cho
+       canvas ngoài. Chọn bậc này.
+
+   Vì sao gray100 mà không phải một bậc đậm hơn — đây là chỗ riêng của Stripe:
+   hệ này KHÔNG tách mặt phẳng bằng độ chênh nền. Nó tách bằng BÓNG NHIỀU
+   TẦNG alpha rất thấp, hue xanh-mực rgb(50,50,93) / rgba(64,68,82,.08).
+   Nền xám chỉ có một việc: cho cái bóng đó một mặt để đổ xuống. Nền càng
+   đậm thì bóng alpha .08 càng chìm vào nó — tức làm nền đậm hơn sẽ TRIỆT
+   TIÊU đúng cái cơ chế đang phải làm việc. gray100 là bậc cao nhất còn giữ
+   được bóng nhìn thấy. Bù lại độ chênh khiêm tốn bằng cách tăng lực cho
+   bóng card (③ dưới) chứ không bằng cách làm tối nền.
+
+   #body dùng --page chứ không phải một token mới: sàn trong shell và canvas
+   ngoài shell là CÙNG MỘT MẶT PHẲNG khái niệm (nền dưới mọi thứ), nên phải
+   cùng một token. Thêm token thứ tư chỉ để hai chỗ giống nhau là nợ.       */
+#body{background:var(--page)}
+/* Sidebar và header giữ gray0: chúng là CHROME, thuộc về cái shell, không
+   thuộc vùng nội dung. Nhờ thế shell vẫn đọc là một vật thể trắng liền, và
+   vùng cuộn là một ô xám khoét vào nó — đúng cấu trúc Stripe Dashboard.
+   Header cần một keyline dưới, nếu không mép trắng/xám tự nó thành đường. */
+#hdr{background:var(--shell);border-bottom:1px solid var(--line2)}
+/* Card đặt trên gray100 thì bóng .08 phải mạnh thêm một tầng mới nổi được.
+   Vẫn đúng cấu trúc Sail: tầng gần (2px, rgba(64,68,82,.08)) + tầng xa mới
+   (8px 16px -4px, hue rgb(50,50,93) của --sh-shell, alpha .06). Hai hue này
+   là hai hue bóng có thật của Stripe, không pha thêm màu nào. */
+.card{box-shadow:0 2px 5px 0 rgba(64,68,82,.08),
+                 0 8px 16px -4px rgba(50,50,93,.06)}
+/* Trên nền xám, keyline gray100 của card BẰNG ĐÚNG nền ⇒ vô hình. Trả card
+   về gray150 (borderColor-neutral chuẩn của Sail): giờ nó tách khỏi sàn xám
+   chứ không phải tách khỏi nền trắng, nên bậc đậm hơn mới đúng. Luật ⑩ vẫn
+   giữ — bóng là thứ tạo độ cao, keyline chỉ định nghĩa mép. */
+.card{border-color:var(--line)}
+/* Rãnh segmented và các mảng --sub2 cũng là gray100 = trùng sàn. Trong vùng
+   nội dung, đẩy chúng xuống gray50 để còn thấy chúng nằm TRÊN card. */
+#body .seg{background:var(--sub)}
+[data-theme="dark"] #body{background:var(--page)}
+[data-theme="dark"] #hdr{background:var(--shell);border-bottom-color:var(--line)}
+/* Dark: bóng vô hình vì cùng hệ màu nền (xem §16 DESIGN.md) ⇒ mặt phẳng
+   tách bằng keyline, và card phải SÁNG HƠN sàn chứ không tối hơn. */
+[data-theme="dark"] .card{border-color:var(--line);
+   box-shadow:0 1px 2px rgba(4,7,17,.45)}
+[data-theme="dark"] #body .seg{background:var(--sub)}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   A2 · LỀ NGOÀI — SHELL LÀ MỘT VẬT THỂ NỔI
+   ────────────────────────────────────────────────────────────────────────────
+   Vấn đề: fit() làm s=min(innerW/1600, innerH/900) rồi scale #stage. Ở mọi
+   cửa sổ, MỘT trong hai chiều khớp đúng mép ⇒ shell chạm viền cửa sổ. Mà
+   --sh-shell của Stripe là 0 16px 32px rgba(50,50,93,.12) + 0 50px 100px
+   -20px — hai tầng đổ XUỐNG DƯỚI, tầm với ~80px ở tỉ lệ 1:1. Không có chỗ
+   trống thì cả hai tầng bị cắt sạch: token đắt nhất của hệ thành vô nghĩa.
+
+   Ràng buộc: KHÔNG sửa JS. fit() ghi đè style.transform của #stage/#login
+   mỗi lần resize ⇒ mọi transform ta đặt lên hai phần tử đó đều bị xoá.
+   Kỹ thuật: đặt scale phụ lên #viewport — phần tử CHA, mà JS không đụng tới.
+   transform lồng nhau nhân với nhau, nên #stage cuối cùng nhận s × 0.935.
+
+   Vì sao scale() chứ không phải padding trên #viewport: #viewport là
+   position:fixed;inset:0 và fit() đọc innerWidth/innerHeight (kích thước
+   CỬA SỔ), không đọc kích thước #viewport. Thêm padding thì #viewport nhỏ
+   đi nhưng s không đổi ⇒ shell vẫn to như cũ, chỉ bị cắt. Phải tác động
+   đúng vào đại lượng JS không kiểm soát: hệ số scale.
+
+   Hệ số 0.935 ⇒ lề = (1-0.935)/2 = 3.25% cạnh ngắn. Ở 1600×900 là 29px
+   trên/dưới — đủ cho tầng bóng 16px/32px đọc được, và tầng -20px 100px
+   đọc như một quầng rất nhạt chứ không phải một mảng xám. Ở 1400×1000
+   (cửa sổ cao) lề dọc theo chiều rộng vẫn là 45px mỗi bên. Không dùng
+   zoom: zoom làm Chrome tính lại layout px ⇒ mọi số 118/301/46 bị làm
+   tròn lệch và bốn chart hết cao bằng nhau. scale() chỉ là phép vẽ.
+   transform-origin phải là center: #viewport đã flex-center sẵn.           */
+#viewport{transform:scale(.935);transform-origin:center center;
+          overflow:visible;background:var(--page)}
+/* Canvas ngoài giờ là một mặt sàn thật, cần được sơn ở <html>/<body> chứ
+   không chỉ ở #viewport — #viewport bị co lại nên mép ngoài của nó lộ ra. */
+html,body{background:var(--page)}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   A3 · CHẤT "TECHNICAL" — bằng token Sail, không thêm trang trí
+   ────────────────────────────────────────────────────────────────────────────
+   Năm quyết định, mỗi cái đều là một token/luật có sẵn của Sail.            */
+
+/* A3.1 · SOURCE CODE PRO cho mọi CHUỖI MÁY ĐỌC ─────────────────
+   --jybopzu-typeface-monospace của Sail là "Source Code Pro". Sail dùng nó
+   cho mã, ID, khoá — tức mọi thứ do hệ thống sinh ra chứ không phải người
+   viết. Ở đây: nhãn trục (chuỗi giá trị), tem thời gian, mã chiến dịch, số
+   dòng. KHÔNG áp cho số KPI hay số trong bảng — số ở đó là nội dung người
+   đọc, và mono ở 23px trông như log chứ không như một chỉ số.
+   Font được nạp bằng @import ĐẶT Ở DÒNG ĐẦU <style> (xem đầu file): đặc tả
+   CSS bắt @import phải đứng trước mọi rule, để giữa stylesheet thì trình
+   duyệt BỎ QUA im lặng — chữ vẫn rơi về Consolas và không ai biết.
+   <head> nằm ngoài ba vùng được sửa nên không thêm <link> được.
+
+   Chọn ĐÚNG nhãn trục, không chọn cả .plot svg text: text trong SVG không
+   có class, nhưng areaChart vẽ CẢ HAI bộ nhãn trục ở font-size="10.5",
+   trong khi barsChart dùng 12 (tên chiến dịch) / 11.5 (giá trị) và donut
+   dùng 19 / 11. Lấy đúng 10.5 thì trúng trục, và chỉ trục.
+   Lần render đầu đã sai vì áp cả cây: tên chiến dịch tiếng Việt ("Search
+   Thương h…", "Newsletter Tháng") bị mono hoá — chúng là nội dung người
+   viết, mono ở đó đọc như tên biến. */
+.plot svg text[font-size="10.5"]{font-family:var(--mono);
+   font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+/* Giá trị cuối thanh xếp hạng (11.5) là SỐ ⇒ mono. Tên chiến dịch (12) là
+   chữ ⇒ giữ sans. Đây đúng là ranh giới "máy sinh / người viết". */
+.plot svg text[font-size="11.5"]{font-family:var(--mono);
+   font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+/* Tem thời gian ở header, ngưỡng ở chân KPI, số dòng ở popover xuất dữ liệu,
+   nhãn kỳ ở tooltip. Tất cả đều là chuỗi hệ thống sinh.
+   KHÔNG áp cho .unote/.uhd: chân sidebar rộng 206−2×14 = 178px và mono rộng
+   hơn Inter ~12% ⇒ "1.613 / 20.000 dòng · gói Team" tràn khỏi cột, chữ bị
+   cắt cụt. Đã thấy ở lần render đầu. Ở đó chỉ cần tabular-nums. */
+.sync,.ks,.rad .n,.tip b{font-family:var(--mono);letter-spacing:-.02em}
+.uhd,.uhd b,.unote{font-variant-numeric:tabular-nums}
+
+/* A3.2 · TRỤC VÀ GRIDLINE PHẢI THẤY ĐƯỢC ──────────────────────
+   areaChart vẽ gridline bằng CSS('--fill4') = gray100 — trên card trắng là
+   1.19:1, thực tế biến mất. Mà một chart "technical" thì lưới là bộ máy đọc
+   số, không phải trang trí. <line> chỉ xuất hiện ở đúng hai chỗ (gridline
+   areaChart, đường mốc sparkline) nên chọn theo cây là an toàn.
+   Thuộc tính trình bày stroke="" trong SVG thua CSS ⇒ ghi đè được mà không
+   chạm JS. gray150 = borderColor-neutral, bậc Sail dành cho đường kẻ.      */
+.plot svg line{stroke:var(--line)}
+/* Đường đáy (giá trị 0) phải đậm hơn ba đường còn lại — nó là TRỤC, không
+   phải lưới. SVG vẽ nó ở y lớn nhất, tức <line> cuối trong nhóm gridline;
+   :nth-of-type(4) trúng đúng nó vì vòng lặp chạy i=0..3 từ dưới lên. */
+.plot svg line:nth-of-type(1){stroke:var(--ink3);stroke-width:1.25}
+/* Sparkline KPI: đường mốc vẫn phải nhạt hơn — nó là ngưỡng tham chiếu
+   trong một ô 34px, không được tranh với chính đường dữ liệu. */
+.kspark svg line{stroke:var(--line);stroke-width:1}
+
+/* A3.3 · TABULAR-NUMS TRIỆT ĐỂ ──────────────────────────────
+   Một dashboard là một cột số. Chữ số tỉ lệ làm mọi cột số lệch nhau theo
+   từng hàng, và mắt mất khả năng so sánh theo chiều dọc. Bản gốc đã đặt
+   tabular-nums ở 6 chỗ; ở đây đặt cho TOÀN BỘ cây, rồi trả lại proportional
+   cho đúng những chỗ chữ là văn xuôi. Đây là luật Sail: số trong bảng,
+   trong KPI, trong pill đều tabular.                                       */
+#stage,#login{font-variant-numeric:tabular-nums}
+.ghi,.gday,.cs,.note,.lead,.legal,.empty,.err{font-variant-numeric:normal}
+
+/* A3.4 · BÓNG NHIỀU TẦNG PHÂN CẤP ĐỘ CAO ──────────────────────
+   Stripe không có "một cái bóng". Nó có một thang độ cao, mỗi bậc thêm một
+   tầng, cùng hue xanh-mực. Ở đây ba bậc phải khác nhau rõ:
+     card    (nằm trên sàn)      → 2 tầng   — đặt ở A1
+     popover (nổi trên card)     → 3 tầng   — --sh-pop, giữ nguyên
+     drawer/modal (nổi trên mọi thứ) → 4 tầng, thêm tầng xa nhất.
+   Tầng thêm giữ nguyên hue rgb(50,50,93) và công thức -20px của --sh-shell. */
+.sheet,#drawer{box-shadow:var(--sh-pop),0 40px 80px -24px rgba(50,50,93,.22)}
+[data-theme="dark"] .sheet,[data-theme="dark"] #drawer{
+   box-shadow:var(--sh-pop),0 40px 80px -24px rgba(4,7,17,.65)}
+
+/* A3.5 · TICK MARK TRÊN TRỤC NGANG ────────────────────────────
+   Không vẽ được tick trong SVG mà không sửa JS. Nhưng cái .plot là một hộp
+   HTML thật — dựng tick bằng repeating-linear-gradient ở đáy hộp thì nó là
+   CSS thuần và không chạm vào chart. CHỈ áp cho chart có trục ngang, tức
+   card #c2b (xu hướng). Bước 78px là đúng bước nhãn mà areaChart tính
+   (Math.floor(iw/78)). Màu gray150, cao 4px, dừng ở mép dưới.
+   Bỏ qua: tick sai lệch với nhãn khi số điểm đổi thì tệ hơn không có tick.
+   ⇒ KHÔNG dựng tick giả. Thay bằng thứ đúng được: một đường trục đáy đặc
+   cho chart có trục, vẽ bằng border của chính hộp .plot.                   */
+#c2b{border-bottom:1px solid var(--line)}
+
+/* A3.6 · THANG TÍM MỘT SẮC LÀ CHỮ KÝ — làm nó ĐỌC ĐƯỢC ──────────
+   --series-* đã là purple 800→400. Thêm một keyline tối trên mỗi vệt màu
+   của thanh xếp hạng và ô nhiệt: ở thang một sắc, hai bậc liền nhau chênh
+   1.33–1.50 lần sáng, mà cạnh giữa hai mảng cùng hue thì mắt tự nhoè. */
+.heat{box-shadow:inset 0 0 0 1px rgba(50,50,93,.10)}
+/* Nhãn tiêu đề card: chữ hoa nhỏ, giãn chữ — dấu hiệu "bảng điều khiển"
+   của phần mềm hạ tầng. CHỈ áp cho đầu bảng, không áp cho .ct (tên card),
+   vì viết hoa một tiêu đề tiếng Việt có dấu làm mất dấu mũ ở vài font. */
+thead th{font-family:var(--mono);font-size:10px;font-weight:600;
+         letter-spacing:.06em;color:var(--ink3)}
+
+
+/* ════════════════════════════════════════════════════════════════════════════
+   BRAND LAYER — inspired by the public Metro Water website (read 2026-11-20).
+   Spec: Dashboard/docs/2-design/brand-tokens.md. Overrides the stripe variables only;
+   no logo, no brand name. Figtree stands in for Rustica (commercial font).
+   ════════════════════════════════════════════════════════════════════════════ */
+:root{
+  --page:#F7F7FA; --shell:#FFFFFF; --card:#FFFFFF; --sub:#E3F8FF; --sub2:#BEEEFC;
+  --line:#D6E4F0; --line2:#E3F8FF;
+  --ink:#000C6E; --ink2:#252425; --ink3:#3A5878;
+  --brand:#00259B; --brand-600:#001A7D; --brand-50:#E3F8FF; --on-brand:#FFFFFF;
+  --ok:#00259B; --ok-bg:#E3F8FF;
+  --warn:#8A5200; --warn-bg:#FFF1D6;
+  --bad:#C62828; --bad-bg:#FDE8E8;
+  --series-1:#00259B; --series-2:#28B3D6; --series-3:#5E5EB6; --series-4:#53CEED; --series-5:#8FA3E0;
+  --focus:#000C6E;
+  --r-card:12px; --r-inner:10px;
+  --sh-card:0 1px 3px rgba(0,12,110,.06);
+  --sh-pop:0 2px 6px rgba(0,12,110,.08),0 8px 20px rgba(0,37,155,.08);
+  --sh-shell:0 16px 32px rgba(0,12,110,.10),0 40px 80px -20px rgba(0,12,110,.10);
+  --sans:'Figtree',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+}
+[data-theme="dark"]{
+  --page:#0B1033; --shell:#111842; --card:#111842; --sub:#16245E; --sub2:#1C2C6E;
+  --line:#26387A; --line2:#16245E;
+  --ink:#FFFFFF; --ink2:#E8ECF8; --ink3:#A9BCE0;
+  --brand:#6E8BFF; --brand-600:#91A8FF; --brand-50:#16245E; --on-brand:#0B1033;
+  --ok:#91A8FF; --ok-bg:#16245E;
+  --warn:#FFD08A; --warn-bg:#5A3A00;
+  --bad:#FF9A9A; --bad-bg:#6E1414;
+  --series-1:#6E8BFF; --series-2:#53CEED; --series-3:#A3A3F0; --series-4:#BEEEFC; --series-5:#4A5FC4;
+  --focus:#BEEEFC;
+}
+
+/* ── Readability layer (Rosie review 2026-11-21) ─────────────────────────── */
+thead th{font-family:var(--sans)!important;font-size:12px!important;font-weight:600!important;letter-spacing:0!important;
+  text-transform:none!important;color:var(--ink)!important;white-space:normal;line-height:1.3}
+tbody td,tfoot td{font-size:13px}
+.plot svg text[font-size="10.5"],.plot svg text[font-size="11.5"]{font-family:var(--sans)!important;letter-spacing:0!important}
+.sync,.ks,.rad .n,.tip b{font-family:var(--sans)!important;letter-spacing:0!important}
+.lbl,.fl,.pop .h{text-transform:none!important;letter-spacing:0!important;font-size:12px!important}
+.ks{font-size:11.5px!important;color:var(--ink3)}
+.cs{font-size:12.5px;color:var(--ink3)}
+.ct{font-size:15px}
+.heat{border-radius:6px;padding:2px 6px}
+.kv{white-space:nowrap}
+/* KPI band 136px: footer note can wrap to two lines instead of being cut */
+#kpis{height:136px!important;flex:0 0 136px!important}
+#row2,#row3{height:292px!important;flex:0 0 292px!important}
+.ks{height:44px!important;flex:0 0 44px!important;align-items:flex-start!important;padding-top:7px!important;white-space:normal;line-height:1.35}
+.ks .lu{margin-top:2px}
+.ks .kst{font-size:11px}
+.kunit{font-size:12px;font-weight:500;color:var(--ink3);letter-spacing:0;margin-left:-4px}
+.kunit.big{font-size:inherit;font-weight:inherit;color:inherit;letter-spacing:inherit;margin-left:-6px}
+.tscroll td:first-child{white-space:nowrap}
+.tscroll th,.tscroll td{padding-left:6px;padding-right:6px}
+
+/* KPI change line: coloured change, then the previous period in plain text */
+.ks .kst{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dtxt{font-weight:700;margin-right:2px}
+.dtxt.u{color:var(--ok)}
+.dtxt.d{color:var(--bad)}
+.dtxt.n{color:var(--ink2)}
+.kextra{display:flex;align-items:center;font-size:13px;color:var(--ink2);font-weight:500}
+
+/* card without subtitle: shorter header so the content (e.g. the performance table) starts right under the title */
+.chead.nosub{height:26px;flex:0 0 26px}
+.ptable td{padding-top:2px;padding-bottom:2px}
+
+/* reload confirmation */
+.rmodal{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(18,20,24,.26)}
+[data-theme="dark"] .rmodal{background:rgba(0,0,0,.52)}
+.rsheet{width:420px}
+
+.vsel{height:26px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);font-size:11.5px;padding:0 6px;color:var(--ink)}
+
+.kaside{font-size:12px;font-weight:600;color:var(--ink3);margin-left:4px}
+
+/* KPI card target row (replaces the sparkline when a card has a target) */
+.ktarget{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);font-weight:500;white-space:nowrap}
+.kpill{border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700}
+.kpill.good{background:var(--ok-bg, #E3F5EA);color:var(--ok)}
+.kpill.bad{background:var(--bad-bg);color:var(--bad)}
+
+/* Leadership page */
+.ldcpo{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 6px;text-align:left;border:1px solid var(--line);
+       background:var(--card);border-radius:10px;padding:5px 9px;font-size:12px;color:var(--ink);cursor:pointer}
+.ldcpo:hover{border-color:var(--brand)}
+.ldcpo b{font-size:15px;font-weight:700;grid-row:1;grid-column:2}
+.ldcpo small{font-size:10.5px;color:var(--ink3);grid-column:1 / span 2;white-space:nowrap}
+.ldmx{border-collapse:separate;border-spacing:3px;table-layout:fixed;font-size:12px}
+.ldmx th{font-size:11px;font-weight:600;color:var(--ink3);text-align:center;line-height:1.2}
+.ldmx thead th{height:18px}
+.ldmx tbody th{text-align:left;color:var(--ink);font-size:12px;width:52px}
+.ldmx td{border-radius:8px;text-align:center;vertical-align:middle;line-height:1.1;padding:0 2px}
+.ldmx td b{font-size:14px;font-weight:700}
+.ldmx td .up,.ldmx td .dn{font-size:10.5px;font-weight:700;margin-left:4px}
+.ldmx td .up{color:var(--ok)}.ldmx td .dn{color:var(--bad)}.ldmx td .eq{color:var(--ink3);font-size:10.5px;margin-left:4px}
+.ldmx td small{display:block;font-size:10px;color:var(--ink3)}
+.ldmx td.na{color:var(--ink3);background:transparent}
+
+/* Leadership · At a glance strip (in the 52px greet band) */
+.ghi.gsm{font-size:15px}
+.glance{flex:1 1 auto;min-width:0;display:flex;gap:10px}
+.gl{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;height:44px;padding:0 10px;
+  border-left:3px solid var(--series-1);background:var(--card);border-radius:6px;box-shadow:0 0 0 1px var(--line)}
+.gl b{font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gl span{font-size:11px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Leadership · cost per on-time arrival, area x provider */
+.ldcpt{width:100%;border-collapse:separate;border-spacing:0 1px;font-size:11.5px;line-height:1.25;font-variant-numeric:tabular-nums}
+.ldcpt th{font-weight:500;color:var(--ink3);text-align:left;padding:0 2px;font-size:11px;white-space:nowrap}
+.ldcpt thead th{text-align:right}
+.ldcpt thead th i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+.ldcpt td{text-align:right;padding:1px 4px;border-radius:4px;color:var(--ink);font-weight:600;white-space:nowrap}
+.ldcpt td.na,.ldcpt td.few{color:var(--ink3);font-weight:400}
+.ldcpt td.best{background:var(--ok-bg);color:var(--ok)}
+.ldcpt td.worst{background:var(--bad-bg);color:var(--bad)}
+.ldcpt tr.tot th,.ldcpt tr.tot td{border-top:1px solid var(--line);padding-top:2px}
+.gl b em{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3);margin-right:6px}
+
+/* Leadership v2 · money panel, risk table */
+.ldprov{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}
+.ldprov-h{grid-column:1 / -1;font-size:11px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em}
+.ldprov-r{display:flex;align-items:baseline;gap:8px;font-size:12px;color:var(--ink2)}
+.ldprov-r span{display:inline-flex;align-items:center;gap:5px}
+.ldprov-r i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.ldprov-r b{font-size:14px;color:var(--ink)}
+.ldprov-r small{font-size:10.5px;color:var(--ink3)}
+.ldprov-n{grid-column:1 / -1;font-size:10.5px;color:var(--ink3)}
+.ldrisk{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed;line-height:1.3}
+.ldrisk thead th{font-size:10.5px;font-weight:500;color:var(--ink3);text-align:left;padding:0 6px 5px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ldrisk tbody th{font-weight:600;color:var(--ink);text-align:left;padding:6px 6px;vertical-align:top}
+.ldrisk td{padding:6px 6px;color:var(--ink2);border-top:1px solid var(--line);vertical-align:top}
+.ldrisk tbody th{border-top:1px solid var(--line)}
+.ldrisk tbody tr:first-child th,.ldrisk tbody tr:first-child td{border-top:0}
+.ldrisk td.num{font-weight:700;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ldrisk td.lyc{font-weight:500;color:var(--ink3)}
+.ldrisk td.dec{color:var(--ink);font-weight:500}
+.ldrisk td.dec span{margin-left:6px;color:var(--ink3)}
+.ldrisk tbody tr:hover{background:var(--sub)}
+.ldrisk tbody th,.ldrisk td{white-space:normal;overflow-wrap:anywhere}
+.ldrisk td.num{white-space:nowrap}
+.ldrisk td{text-align:left}
+.ldmx2 td b{font-size:16px}
+.mgdot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}
+
+/* Leadership scorecard (layout A, 2026-11-27): 3 tiles + 2 charts fill the same height as 5 cards + 2 rows */
+#ldtiles{height:200px;flex:0 0 200px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#ldcharts{height:534px;flex:0 0 534px;display:flex;gap:14px}
+.ldtile{padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between}
+.ldt-top{display:flex;justify-content:space-between;gap:12px}
+.ldt-left{min-width:0;flex:1 1 auto;overflow:hidden}
+.ldt-q{font-size:14px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+.ldt-m{font-size:11.5px;color:var(--ink3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ldt-vrow{display:flex;align-items:center;gap:6px;margin-top:10px;white-space:nowrap}
+.ldt-v{font-size:28px;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1}
+.ldt-t{font-size:12px;color:var(--ink2);font-weight:500}
+.ldt-d{font-size:11.5px;color:var(--ink3);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ldt-spark{flex:0 0 124px;display:flex;align-items:center;justify-content:center;padding-top:22px}
+.ldt-nos{font-size:11px;color:var(--ink3);text-align:center}
+.ldt-drv{font-size:12.5px;color:var(--ink2);border-top:1px solid var(--line);padding-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Leadership bands (2026-11-27): one band per question, card on the left, explaining charts on the right */
+#ldbands{display:flex;flex-direction:column;gap:14px;flex:1;min-height:0}
+.ldband{height:240px;flex:0 0 240px;display:flex;gap:12px;padding:10px;border-radius:16px;background:color-mix(in srgb,var(--brand) 5%,var(--page));border:1px solid var(--line)}
+.ldband > .card{height:100%}
+.ldbcard{padding:14px 16px;display:flex;flex-direction:column}
+.ldb-spark{margin-top:auto;padding-top:6px}
+.ldbcard .ldt-drv{margin-top:8px;padding-top:8px}
+.ldband .ldmx2{table-layout:fixed}
+.ldband .ldmx2 th,.ldband .ldmx2 td{padding-left:2px;padding-right:2px}
+.ldband .ldmx2 td b{font-size:14px}
+
+.ldbcard .ldt-v{font-size:34px}
+.ldbcard .ldt-vrow{margin-top:8px}
+.ldbcard .ldt-d{margin-top:6px}
+.ldbcard .ldb-spark{margin-top:auto;padding-top:4px}
+
+/* Management · connected flow cards (2026-11-27) */
+#mgflow{height:136px;flex:0 0 136px;display:flex;gap:14px}
+.mgf{display:flex;align-items:stretch;min-width:0}
+.mgf-node{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;justify-content:center;min-width:0;flex:1 1 0}
+.mgf-node.big{flex:1.05 1 0}
+.mgf-node.hi{border-color:var(--brand);box-shadow:inset 3px 0 0 var(--brand)}
+.mgf-col{display:flex;flex-direction:column;gap:8px;flex:1.25 1 0;min-width:0}
+.mgf-col .mgf-node{padding:6px 12px}
+.mgf-l{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mgf-v{font-size:26px;font-weight:700;color:var(--ink);letter-spacing:-.02em;margin:6px 0 4px;white-space:nowrap;display:flex;align-items:baseline;gap:6px}
+.mgf-v span{font-size:12px;font-weight:500;color:var(--ink3);letter-spacing:0}
+.mgf-v.sm{font-size:24px;margin:4px 0 0}
+.mgf-row{display:flex;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden;margin-top:2px}
+.mgf-row b{font-size:17px;color:var(--ink)}
+.mgf-row > span:not(.mgf-d){font-size:11.5px;color:var(--ink3)}
+.mgf-row .mgf-d{margin-left:auto}
+.mgf-d{font-size:11px;color:var(--ink3);white-space:nowrap}
+.mgf-ar{flex:0 0 26px}
+.mgf-ar path{fill:none;stroke:var(--ink3);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mgf-kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 14px}
+.mgf-k{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.mgf-k + .mgf-k{border-left:1px solid var(--line);padding-left:12px}
+.mgf-t{font-size:11px;color:var(--ink3);margin:2px 0 6px}
+.mgf-kpi .kpill{font-size:10px;padding:1px 7px}
+.mgf-lr{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.mgf-lr .mgf-l{flex:1 1 auto;min-width:0}
+.mgf-lr .mgf-d{flex:0 0 auto}
+.mgf-s{font-size:11.5px;color:var(--ink3);margin:-2px 0 4px}
+
+/* Management flow v2: first two boxes hug their text; stacked boxes and the KPI card fill their size */
+.mgf-node.big{flex:0 0 auto;align-self:center;padding:12px 16px}
+.mgf-node.big .mgf-v{margin:6px 0 6px}
+.mgf-col{flex:1 1 0}
+.mgf-ar{flex:0 0 40px}
+.mgf-ar path{fill:none;stroke:var(--ink3);stroke-width:1.6;opacity:.55}
+.mgf-ar circle,.mgf-ar polygon{fill:var(--ink3);stroke:none;opacity:.55}
+.mgf-col .mgf-node{justify-content:space-between;padding:8px 12px}
+.mgf-row b{font-size:20px}
+.mgf-k{justify-content:space-between}
+.mgf-v.sm{font-size:30px;margin:2px 0}
+
+.mglgd button{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink3);padding:2px 8px;border-radius:999px;border:1px solid transparent;cursor:pointer;background:none}
+.mglgd button i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.mglgd button.on{color:var(--ink);border-color:var(--line);background:var(--card)}
+.mglgd button:not(.on) i{opacity:.35}
+
+/* Management trend · line filters as small check boxes */
+.mgchk{display:flex;align-items:center;gap:6px}
+.mgchk-l{font-size:11px;color:var(--ink3);margin-right:2px}
+.mgchk button{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px 0 6px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:11.5px;color:var(--ink3);cursor:pointer;white-space:nowrap}
+.mgchk button.on{color:var(--ink);border-color:var(--ink3)}
+.mgchk button:hover{border-color:var(--ink2)}
+.mgchk .box{width:13px;height:13px;border:1.5px solid;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;font-size:9px;line-height:1;color:#fff;font-weight:700}
+
+.mgsel select{height:26px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:12px;padding:0 26px 0 10px;cursor:pointer}
+.mgsel select:hover{border-color:var(--ink3)}
+
+/* Management · cause drill-down list (scrolls when long) */
+.mgd{display:flex;flex-direction:column;min-height:0}
+.mgd-head{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink3);padding:0 4px 4px 0}
+.mgd-list{flex:1;min-height:0;overflow-y:auto;padding-right:4px}
+.mgd-row{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) 92px 96px;align-items:center;gap:10px;height:28px;border-radius:6px;padding:0 4px}
+.mgd-row:hover{background:var(--sub)}
+.mgd-l{font-size:12px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mgd-l.b{font-weight:700}
+.mgd-bar{height:16px;display:flex;align-items:center}
+.mgd-bar i{display:block;height:16px;border-radius:2px}
+.mgd-n{font-size:11.5px;color:var(--ink3);white-space:nowrap}
+.mgd-n b,.mgd-i b{color:var(--ink);font-weight:700}
+.mgd-i{font-size:12px;color:var(--ink3);text-align:right;white-space:nowrap}
+.mgd .mgd-head{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) 92px 96px;gap:10px;padding:0 15px 4px 4px}
+.mgd .mgd-head span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mgd .mgd-head .r{text-align:right}
+
+/* Insights and next steps page */
+#insum{display:flex;gap:14px;flex:1;min-height:0}
+.ins-col{flex:1 1 0;min-width:0;padding:16px 18px;display:flex;flex-direction:column;min-height:0}
+.ins-col.wide{flex:1.4 1 0}
+.ins-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.ins-h h3{margin:0;font-size:16px;color:var(--ink)}
+.ins-h span{font-size:11.5px;color:var(--ink3)}
+.ins-list{display:flex;flex-direction:column;gap:10px;overflow-y:auto;min-height:0}
+.ins-item{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+.ins-tag{flex:0 0 auto;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--sub);color:var(--ink2)}
+.ins-tag.t-response{background:color-mix(in srgb,var(--series-1) 12%,transparent);color:var(--series-1)}
+.ins-tag.t-cost{background:color-mix(in srgb,#E8590C 14%,transparent);color:#C2410C}
+.ins-tag.t-safety{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+.ins-tag.t-workload{background:color-mix(in srgb,#0D9488 14%,transparent);color:#0F766E}
+.ins-body{min-width:0}
+.ins-head{font-size:14px;color:var(--ink);line-height:1.35}
+.ins-head b{font-weight:700}
+.ins-head b.bad{color:var(--bad)}
+.ins-det{font-size:12px;color:var(--ink3);margin-top:3px}
+.ins-src{color:var(--ink3);font-style:italic}
+.ins-tab{width:100%;border-collapse:collapse;font-size:12.5px}
+.ins-tab th{font-size:11px;font-weight:600;color:var(--ink3);text-align:left;padding:0 8px 8px;border-bottom:1px solid var(--line)}
+.ins-tab td{padding:10px 8px;border-top:1px solid var(--line);color:var(--ink2);vertical-align:top}
+.ins-tab tbody tr:first-child td{border-top:0}
+.ins-tab td.n{font-weight:700;color:var(--ink3);width:22px}
+.ins-tab td.a{color:var(--ink);font-weight:600}
+.ins-tab td.w{white-space:nowrap}
+.ins-empty{font-size:12.5px;color:var(--ink3);padding:12px 0}
+.ins-tab{table-layout:fixed}
+.ins-tab th,.ins-tab td{white-space:normal;overflow-wrap:anywhere}
+.ins-tab td.w{white-space:normal}
+.ins-col.wide{overflow-y:auto}
+.ins-tab th,.ins-tab td{text-align:left}
+
+/* Executive overview scrolls: the bands, then the deep dive (2026-12-02) */
+#body.scroll{overflow-y:auto}
+#body.scroll > *{flex-shrink:0}
+#body.scroll #ldbands{flex:0 0 auto}
+.dd-why{display:flex;align-items:center;gap:14px;margin-top:10px;padding:14px 18px;border-radius:14px;background:color-mix(in srgb,var(--brand) 7%,var(--page));border:1px solid var(--line)}
+.dd-q{font-size:26px;font-weight:800;color:var(--brand);letter-spacing:-.02em}
+.dd-why h3{margin:0;font-size:17px;color:var(--ink)}
+.dd-why p{margin:2px 0 0;font-size:12.5px;color:var(--ink3)}
+#dd{display:flex;flex-direction:column;gap:14px}
+.dd-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.dd-title{margin:0;font-size:20px;color:var(--ink);letter-spacing:-.02em}
+.dd-sub{margin:2px 0 0;font-size:12.5px;color:var(--ink3)}
+.dd-diags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.dd-diag{padding:14px 16px;border-left:4px solid var(--line)}
+.dd-diag.bad{border-left-color:var(--bad)}
+.dd-diag.ok{border-left-color:var(--ok)}
+.dd-diag.n{border-left-color:var(--series-1)}
+.dd-dh{font-size:14.5px;color:var(--ink);line-height:1.35}
+.dd-dh b{font-weight:800}
+.dd-db{font-size:12px;color:var(--ink3);margin-top:6px;line-height:1.4}
+.dd-row{display:flex;gap:14px}
+.dd-tab{width:100%;border-collapse:collapse;font-size:12.5px}
+.dd-tab th{font-size:11px;font-weight:600;color:var(--ink3);text-align:left;padding:0 6px 6px;border-bottom:1px solid var(--line)}
+.dd-tab td{padding:7px 6px;border-top:1px solid var(--line);color:var(--ink2);text-align:left;white-space:nowrap}
+.dd-tab .r{text-align:right}
+.dd-tab td.b{font-weight:700;color:var(--ink)}
+.dd-tab tr.unreach td{background:color-mix(in srgb,var(--bad) 6%,transparent)}
+.dd-tab .pill{margin-left:6px;font-size:10px;font-weight:700;color:var(--bad);background:var(--bad-bg);padding:1px 6px;border-radius:999px}
+.dd-bands{display:flex;flex-direction:column;gap:14px;padding-top:4px}
+.dd-band{display:grid;grid-template-columns:170px minmax(0,1fr) 210px;align-items:center;gap:12px}
+.dd-bl{display:flex;flex-direction:column}
+.dd-bl b{font-size:13px;color:var(--ink)}
+.dd-bl span{font-size:11.5px;color:var(--ink3)}
+.dd-bb{position:relative;height:22px;background:var(--sub);border-radius:4px}
+.dd-bb i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.dd-bb em{position:absolute;right:6px;top:3px;font-style:normal;font-size:12px;font-weight:700;color:var(--ink)}
+.dd-bt{font-size:12px;color:var(--ink3)}
+.dd-bt.over{color:var(--bad);font-weight:700}
+.dd-kv{display:flex;flex-direction:column;gap:12px;padding-top:6px}
+.dd-k{display:grid;grid-template-columns:minmax(0,1fr) 70px 170px;align-items:baseline;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.dd-k span{font-size:13px;color:var(--ink2)}
+.dd-k b{font-size:22px;text-align:right}
+.dd-k em{font-style:normal;font-size:11.5px;color:var(--ink3)}
+.dd-note{margin:12px 0 0;font-size:12.5px;color:var(--ink2);line-height:1.45}
+#dd > .card,.dd-row > .card{flex-grow:0;flex-shrink:0}
+#dd > .card{flex-basis:auto !important}
+
+/* deep dive summary table */
+.dd-sum td{white-space:normal;vertical-align:top;line-height:1.4;padding:9px 8px}
+.dd-sum td.f{color:var(--ink)}
+.dd-sum td.f b{font-weight:800}
+.dd-sum td.q{border-left:3px solid var(--line)}
+.dd-sum td.q.bad{border-left-color:var(--bad)}
+.dd-sum td.q.ok{border-left-color:var(--ok)}
+.dd-sum td.q.n{border-left-color:var(--series-1)}
+.dd-sum td.so{color:var(--ink2)}
+.dd-tab .ov{color:var(--bad);font-weight:700}
+.dd-tab .few{color:var(--ink3)}
+.dd-bt .over{color:var(--bad);font-weight:700}
+.dd-tab th{white-space:nowrap}
+
+/* spend deep dive */
+#sp{display:flex;flex-direction:column;gap:14px}
+#sp > .card{flex-basis:auto !important}
+.sp-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.sp-card{padding:14px 16px;border-left:4px solid var(--line)}
+.sp-l{font-size:12.5px;color:var(--ink3);font-weight:600}
+.sp-v{font-size:26px;font-weight:800;color:var(--ink);letter-spacing:-.02em;margin-top:2px}
+.sp-s{font-size:12px;color:var(--ink3);margin-top:2px}
+.dd-tab td.sp-wrap{white-space:normal}
+
+/* deep-dive cross-filter */
+#dd .click,#sp .click{cursor:pointer}
+#dd .click:hover td,#sp .click:hover td{background:var(--sub)}
+#dd .dim,#sp .dim{opacity:.35}
+
+/* month range slider inside a chart */
+.mrange{display:flex;align-items:center;gap:12px;margin:6px 4px 0;font-size:11.5px;color:var(--ink2);font-weight:600}
+.mrange > span{min-width:52px;text-align:center}
+.mr-track{position:relative;flex:1;height:22px}
+.mr-track::before{content:'';position:absolute;left:0;right:0;top:9px;height:4px;border-radius:2px;background:var(--sub2)}
+.mr-track > i{position:absolute;top:9px;height:4px;border-radius:2px;background:var(--brand)}
+.mr-track input{position:absolute;left:0;top:0;width:100%;height:22px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.mr-track input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--card);border:3px solid var(--brand);cursor:grab;box-shadow:var(--sh-card)}
+.mr-track input::-moz-range-thumb{pointer-events:auto;width:12px;height:12px;border-radius:50%;background:var(--card);border:3px solid var(--brand);cursor:grab}
+.mr-track input::-webkit-slider-runnable-track{background:none}
+.mrange > span.edge{color:var(--ink3);font-weight:500}
+.mrange > b{font-size:12px;color:var(--ink);min-width:150px;text-align:right}
+
+/* site-target bars: on time + late in one bar (Rosie 2026-12-03) */
+#dd .dd-band{grid-template-columns:230px minmax(0,1fr) 100px}
+#dd .dd-bl span{font-size:11.5px;color:var(--ink3)}
+#dd .dd-bl .ov{color:var(--bad);font-weight:700}
+.dd-stk{display:flex;height:24px;border-radius:4px;overflow:hidden;background:var(--sub)}
+.dd-stk i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden}
+.dd-stk i.on{background:var(--series-1)}
+.dd-stk i.late{background:var(--bad)}
+.dd-bn{font-size:12px;color:var(--ink2);text-align:right}
+
+/* deep dive under each Executive overview band (Rosie 2026-12-03) */
+.ld-deep{display:flex;flex-direction:column;gap:12px;margin-top:-6px}
+.ld-deepbtn{align-self:center;display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--brand);font-size:12.5px;font-weight:600;cursor:pointer;box-shadow:var(--sh-card)}
+.ld-deepbtn:hover{background:color-mix(in srgb,var(--brand) 7%,var(--card))}
+.ld-deepbtn .chev{font-size:12px}
+.ld-deepbody{padding:12px;border-radius:16px;border:1px dashed var(--line2);background:color-mix(in srgb,var(--brand) 3%,var(--page))}
+.ld-deepbody #dd > .card,.ld-deepbody #sp > .card{flex-basis:auto !important}
+/* spend cards: total = three parts */
+.sp-eq{display:flex;align-items:stretch;gap:10px}
+.sp-eq > .card{flex:1 1 0;min-width:0}
+.sp-op{align-self:center;font-size:22px;font-weight:700;color:var(--ink3)}
+
+/* site safety deep dive */
+#sf{display:flex;flex-direction:column;gap:14px}
+.ld-deepbody #sf > .card{flex-basis:auto !important}
+
+/* deep dive header filters and cards (Rosie 2026-12-03) */
+.dd-pick{display:flex;gap:12px;align-items:flex-end}
+.dd-pick label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--ink3);font-weight:600}
+.dd-lab{font-size:15px;font-weight:800;color:var(--ink);margin-bottom:4px}
+#dd .dd-band{grid-template-columns:320px minmax(0,1fr) 100px}
+#dd .dd-bl .dd-med{white-space:nowrap;font-size:11.5px;color:var(--ink3);font-weight:400}
+#dd .dd-bl .dd-med b{font-size:12.5px;color:var(--ink);font-weight:700}
+
+.dd-pick{flex-wrap:wrap;justify-content:flex-end;max-width:520px}
+.dd-picknote{flex-basis:100%;margin:2px 0 0;font-size:11.5px;color:var(--ink3);text-align:right}
+#dd .dd-band{grid-template-columns:190px minmax(0,1fr) 90px}
+.dd-bhead{display:grid;grid-template-columns:190px minmax(0,1fr) 90px;gap:12px;font-size:11px;color:var(--ink3);font-weight:600;margin-bottom:-6px}
+.dd-bhead em{font-style:normal;font-weight:500}
+.dd-bhead span:last-child{text-align:right}
+#dd .dd-bl .dd-med{font-size:12px;color:var(--ink2)}
+#dd .dd-bl .dd-med b{font-size:12.5px;color:var(--ink);font-weight:700}
+
+/* safety deep dive: found-by bar inside a table row */
+.sf-tab td{vertical-align:middle}
+.sf-bar{display:flex;height:20px;border-radius:4px;overflow:hidden;background:var(--sub)}
+.sf-bar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden}
+
+/* card: incidents not reached in time */
+.ldmiss-rows{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+.ldmiss-rows div{display:flex;align-items:baseline;gap:10px}
+.ldmiss-rows b{font-size:20px;font-weight:800;color:var(--ink);min-width:34px;text-align:right}
+.ldmiss-rows span{font-size:12.5px;color:var(--ink2)}
+
+/* band section headers (Rosie 2026-12-06) */
+.ldsec{margin:10px 0 -4px;font-size:20px;font-weight:800;letter-spacing:-.015em;color:var(--brand)}
+.ldsec:first-child{margin-top:0}
+
+/* response deep dive charts 6 and 7: rows spread to fill the card height (Rosie 2026-12-07) */
+.dd-row > .card{display:flex;flex-direction:column}
+.dd-row > .card > .dd-bands,.dd-row > .card > .dd-kv{flex:1;justify-content:space-evenly;padding-bottom:6px}
+.dd-row > .card > .dd-kv > .dd-k:last-child{border-bottom:0}
