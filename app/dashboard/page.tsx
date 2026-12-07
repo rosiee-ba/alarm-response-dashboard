@@ -40,6 +40,8 @@ export default function DashboardPage() {
   const [syncing, setSyncing] = useState(false);
   const [filters, setFilters] = useState<Filters>(() => defaultFilters(0));
   const [page, setPage] = useState<PageId>('leadership') /* opens on Executive summary (Rosie 2026-12-07) */;
+  /* /dashboard?page=guide opens How it works: the public cover links there (Rosie 2026-12-08) */
+  useEffect(() => { if (new URLSearchParams(location.search).get('page') === 'guide') setPage('guide'); }, []);
   const [grain, setGrain] = useState<Grain>('month');
   const [rail, setRail] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
