@@ -1225,7 +1225,9 @@ tbody td,tfoot td{font-size:13px}
 .mgchk button:hover{border-color:var(--ink2)}
 .mgchk .box{width:13px;height:13px;border:1.5px solid;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;font-size:9px;line-height:1;color:#fff;font-weight:700}
 
-.mgsel select{height:26px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:12px;padding:0 26px 0 10px;cursor:pointer}
+/* one picker look on every page: our own chevron, so text and arrow sit the same in every browser (Rosie 2026-12-07) */
+.mgsel select{-webkit-appearance:none;appearance:none;height:28px;min-width:120px;border:1px solid var(--line);border-radius:8px;background-color:var(--card);color:var(--ink);font-size:12.5px;font-weight:600;line-height:26px;padding:0 30px 0 11px;cursor:pointer;text-overflow:ellipsis;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:12px}
 .mgsel select:hover{border-color:var(--ink3)}
 
 /* Management · cause drill-down list (scrolls when long) */
