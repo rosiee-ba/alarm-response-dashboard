@@ -72,16 +72,15 @@ export function FilterDrawer({ open, filters, rows, days, from, onApply, onClose
   const idx = (iso: string) => Math.round((isoToUtc(iso) - isoToUtc(from)) / DAY);
   const clamp = (t: number) => Math.max(0, Math.min(days - 1, t));
 
-  /* Length presets keep the chosen start date: pick "1 month", then move the start date and the end follows.
-     Months are calendar months (1 Nov + 3 months = 31 Jan). Coming from "All", the window sits at the end of the data. */
+  /* A length preset always opens on the latest window, ending on the last day of data (Rosie 2026-12-08). Moving the
+     start date afterwards moves the window and the end follows. Months are calendar months (1 Nov + 3 months = 31 Jan). */
   const fixed = (p: Preset): boolean => p === 7 || p === 'm1' || p === 'm3' || p === 'm6' || p === 'm12';
   const maxStart = fixed(draft.preset) ? latestStart(from, draft.preset, days) : draft.to;
   function preset(p: Preset) {
     if (p === 'custom') return fromRef.current?.focus();
     if (p === 'all') return set({ preset: 'all', from: 0, to: days - 1 });
     const last = latestStart(from, p, days);
-    const start = draft.preset === 'all' ? last : Math.min(draft.from, last);
-    set({ preset: p, from: start, to: spanEnd(from, start, p, days) });
+    set({ preset: p, from: last, to: spanEnd(from, last, p, days) });
   }
   function date(which: 'from' | 'to', v: string) {
     if (!v) return;
