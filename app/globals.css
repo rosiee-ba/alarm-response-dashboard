@@ -1432,3 +1432,7 @@ tbody td,tfoot td{font-size:13px}
 .dd-row > .card{display:flex;flex-direction:column}
 .dd-row > .card > .dd-bands,.dd-row > .card > .dd-kv{flex:1;justify-content:space-evenly;padding-bottom:6px}
 .dd-row > .card > .dd-kv > .dd-k:last-child{border-bottom:0}
+
+/* sidebar app name larger (Rosie 2026-12-07) */
+#stage .brandtxt b{font-size:16px;font-weight:800;line-height:1.15;letter-spacing:-.02em}
+#stage .brand{min-height:40px}
